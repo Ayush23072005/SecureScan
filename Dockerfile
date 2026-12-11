@@ -17,14 +17,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Create non-root user
-RUN groupadd --gid 10001 appgroup && \
+# Patch OS security updates and create non-root user
+RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd --gid 10001 appgroup && \
     useradd --uid 10001 --gid appgroup --shell /bin/false --create-home appuser
 
-# Install only production Python dependencies
+# Install only production Python dependencies and remove build-only setuptools/wheel
 COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r backend/requirements.txt
+    pip install --no-cache-dir -r backend/requirements.txt && \
+    pip uninstall -y setuptools wheel
 
 # Copy backend, shared ML module, and verified model/metadata artifacts
 COPY backend ./backend
