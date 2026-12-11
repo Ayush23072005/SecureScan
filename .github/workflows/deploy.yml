@@ -1,0 +1,157 @@
+name: Continuous Deployment to Render
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  validate-release:
+    name: Validate Production Release Candidate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+
+      - name: Run code quality, Pytest, and ML quality gates
+        run: |
+          ruff check backend ml tests scripts
+          pytest -v
+          python -m ml.validate_model
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Validate & build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npx tsc -b --noEmit
+          npm test
+          npm run build
+
+      - name: Run security gates
+        run: |
+          mkdir -p artifacts/security
+          bandit -r backend ml -f json -o artifacts/security/bandit.json
+          pip-audit -r backend/requirements.txt -f json -o artifacts/security/pip-audit.json
+          (cd frontend && npm audit --audit-level=high)
+
+      - name: Build production Docker image & scan with Trivy
+        run: |
+          docker build -t securescan-ai:release .
+
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: securescan-ai:release
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+
+  deploy-render:
+    name: Deploy to Render & Verify Live Service
+    needs: validate-release
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Verify deployment secrets are configured
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          LIVE_APP_URL: ${{ secrets.LIVE_APP_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ] || [ -z "$LIVE_APP_URL" ]; then
+            echo "Missing RENDER_DEPLOY_HOOK_URL or LIVE_APP_URL repository secret."
+            exit 1
+          fi
+
+      - name: Trigger Render deployment hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          RESPONSE=$(curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL")
+          echo "Render deploy hook response: $RESPONSE"
+
+      - name: Wait for Render deployment and verify health, commit, model & prediction smoke test
+        env:
+          LIVE_APP_URL: ${{ secrets.LIVE_APP_URL }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          BASE_URL="${LIVE_APP_URL%/}"
+          SHORT_SHA="${EXPECTED_SHA:0:12}"
+          echo "Waiting for $BASE_URL to serve commit prefix $SHORT_SHA ..."
+
+          # Poll Render API if API key & service ID are provided
+          if [ -n "$RENDER_API_KEY" ] && [ -n "$RENDER_SERVICE_ID" ]; then
+            for i in $(seq 1 40); do
+              STATUS=$(curl -fsS -H "Authorization: Bearer $RENDER_API_KEY" \
+                "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys?limit=1" \
+                | python3 -c "import sys, json; d=json.load(sys.stdin); print(d[0]['deploy']['status'] if d else 'unknown')")
+              echo "Render latest deploy status (attempt $i): $STATUS"
+              if [ "$STATUS" = "live" ]; then
+                break
+              fi
+              if [ "$STATUS" = "build_failed" ] || [ "$STATUS" = "update_failed" ] || [ "$STATUS" = "canceled" ]; then
+                echo "Render deployment failed with status: $STATUS"
+                exit 1
+              fi
+              sleep 15
+            done
+          fi
+
+          # Verify live service health, readiness, version, and prediction smoke test
+          VERIFIED=0
+          for i in $(seq 1 30); do
+            if curl -fsS "$BASE_URL/api/health" >/dev/null 2>&1; then
+              VERSION_JSON=$(curl -fsS "$BASE_URL/api/version" || true)
+              echo "Live /api/version: $VERSION_JSON"
+              if echo "$VERSION_JSON" | grep -q "$SHORT_SHA"; then
+                VERIFIED=1
+                break
+              fi
+            fi
+            sleep 15
+          done
+
+          if [ "$VERIFIED" -ne 1 ]; then
+            echo "Live application did not report expected commit $SHORT_SHA within timeout."
+            exit 1
+          fi
+
+          curl -fsS "$BASE_URL/api/ready" | grep -q '"ready":true'
+          SMOKE=$(curl -fsS -X POST "$BASE_URL/api/scan" \
+            -H 'Content-Type: application/json' \
+            -d '{"url":"https://www.example.com/prod-smoke-test","persist":false}')
+          echo "Live prediction smoke test: $SMOKE"
+          echo "$SMOKE" | grep -q '"classification"'
+
+          {
+            echo "### Production Deployment Verified"
+            echo "- **Live URL**: $BASE_URL"
+            echo "- **Commit**: $SHORT_SHA"
+            echo "- **Smoke Test**: Passed"
+          } >> "$GITHUB_STEP_SUMMARY"

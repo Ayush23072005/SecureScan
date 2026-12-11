@@ -1,0 +1,228 @@
+name: CI Validation Pipeline
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+
+      - name: Run Ruff linter
+        run: ruff check backend ml tests scripts
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run ESLint & TypeScript typecheck
+        working-directory: frontend
+        run: |
+          npm run lint
+          npx tsc -b --noEmit
+
+  backend-tests:
+    name: Backend & Security Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+
+      - name: Run Pytest unit, integration, and security suites
+        run: pytest tests/unit tests/integration tests/security -v
+
+  frontend-validation:
+    name: Frontend Validation & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run ESLint, Vitest, and production Vite build
+        working-directory: frontend
+        run: |
+          npm run lint
+          npm test
+          npm run build
+
+  ml-validation:
+    name: ML Quality Gates & Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+
+      - name: Run ML quality gates
+        run: |
+          python -m ml.validate_model
+          pytest tests/ml -v
+
+      - name: Upload ML evaluation & validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ml-validation-report
+          path: |
+            artifacts/metrics/ci_validation_report.json
+            artifacts/metrics/latest_evaluation.json
+
+  security-scan:
+    name: Security Scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare security reports directory
+        run: mkdir -p artifacts/security
+
+      - name: Secret detection (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: detect --source . --redact --report-format json --report-path artifacts/security/gitleaks.json
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dev & audit tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+
+      - name: Run Bandit Python SAST
+        run: bandit -r backend ml -f json -o artifacts/security/bandit.json
+
+      - name: Run pip-audit dependency scan
+        run: pip-audit -r backend/requirements.txt -f json -o artifacts/security/pip-audit.json
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Run npm audit (high/critical gate)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm audit --json > ../artifacts/security/npm-audit.json || true
+          npm audit --audit-level=high
+
+      - name: Build Docker image for Trivy scan
+        run: docker build -t securescan-ai:trivy .
+
+      - name: Run Trivy container vulnerability scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: securescan-ai:trivy
+          format: json
+          output: artifacts/security/trivy.json
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+
+      - name: Upload security scan reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan-reports
+          path: artifacts/security/*.json
+
+  docker-validation:
+    name: Docker Container Validation
+    needs: [code-quality, backend-tests, frontend-validation, ml-validation, security-scan]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production Docker image
+        run: docker build -t securescan-ai:ci .
+
+      - name: Start container and run health + prediction smoke test
+        run: |
+          docker run -d --name securescan-ci -p 8000:8000 \
+            -e ADMIN_API_KEY=ci-ephemeral-admin-key \
+            -e ENVIRONMENT=ci \
+            securescan-ai:ci
+          trap 'docker stop securescan-ci && docker rm securescan-ci' EXIT
+
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/api/health; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://127.0.0.1:8000/api/ready | grep -q '"ready":true'
+          curl -fsS -X POST http://127.0.0.1:8000/api/scan \
+            -H 'Content-Type: application/json' \
+            -d '{"url":"https://www.example.com/ci-smoke","persist":false}' \
+            | grep -q '"classification"'
