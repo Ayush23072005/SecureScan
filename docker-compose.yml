@@ -12,8 +12,8 @@ services:
       DATABASE_URL: "sqlite:////app/data/securescan.db"
       ADMIN_API_KEY: "${ADMIN_API_KEY:-change-me-in-production-use-strong-random-key}"
       CORS_ORIGINS: "http://localhost:8000,http://127.0.0.1:8000"
-      GITHUB_OWNER: "${GITHUB_OWNER:-your-github-username}"
-      GITHUB_REPO: "${GITHUB_REPO:-securescan-ai}"
+      GITHUB_OWNER: "${GITHUB_OWNER:-Ayush23072005}"
+      GITHUB_REPO: "${GITHUB_REPO:-SecureScan}"
       GITHUB_TOKEN: "${GITHUB_TOKEN:-}"
     volumes:
       - securescan_data:/app/data

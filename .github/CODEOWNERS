@@ -1,6 +1,5 @@
 # Default repository code owners
-# Replace @repo-owner with your GitHub username before enabling branch protection.
-* @repo-owner
-/.github/workflows/ @repo-owner
-/ml/ @repo-owner
-/backend/app/security/ @repo-owner
+* @Ayush23072005
+/.github/workflows/ @Ayush23072005
+/ml/ @Ayush23072005
+/backend/app/security/ @Ayush23072005

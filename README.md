@@ -1,8 +1,8 @@
 # SecureScan AI — Intelligent Phishing URL Detection with Automated DevSecOps & MLOps
 
-> **Repository URL**: `<PENDING_GITHUB_REPOSITORY_URL>`  
+> **Repository URL**: https://github.com/Ayush23072005/SecureScan  
 > **Live Application URL**: `<PENDING_LIVE_RENDER_URL>`  
-> *(Replace these placeholders once you create the GitHub repository and Render service using the setup guide below.)*
+> *(Replace `<PENDING_LIVE_RENDER_URL>` once you create the Render service using the setup guide below.)*
 
 ## 1. Introduction & Problem Statement
 
@@ -188,7 +188,7 @@ pip-audit -r backend/requirements.txt -f json -o artifacts/security/pip-audit.js
 ### Step A: Push Branches to GitHub
 
 ```powershell
-git remote add origin https://github.com/<your-username>/securescan-ai.git
+git remote add origin https://github.com/Ayush23072005/SecureScan.git
 git push -u origin main
 git push -u origin dev
 ```
@@ -208,7 +208,7 @@ In GitHub -> **Settings -> Branches -> Add branch protection rule**:
    - Disable force pushes and direct pushes.
 
 ### Step C: Create Render Docker Web Service (Manual)
-1. In Render Dashboard -> **New + -> Web Service**, connect your GitHub repo (`securescan-ai`).
+1. In Render Dashboard -> **New + -> Web Service**, connect your GitHub repo (`Ayush23072005/SecureScan`).
 2. Select **Docker** runtime (or import `render.yaml`).
 3. **Important**: Set **Auto-Deploy** to **No** (`autoDeploy: false` in `render.yaml`) so deployments occur *only* via `.github/workflows/deploy.yml` after validation passes.
 4. Set **Health Check Path** to `/api/health`.
@@ -216,8 +216,8 @@ In GitHub -> **Settings -> Branches -> Add branch protection rule**:
    - `ENVIRONMENT=production`
    - `ADMIN_API_KEY=<strong-random-secret>`
    - `CORS_ORIGINS=https://<your-render-app>.onrender.com`
-   - `GITHUB_OWNER=<your-github-username>`
-   - `GITHUB_REPO=securescan-ai`
+   - `GITHUB_OWNER=Ayush23072005`
+   - `GITHUB_REPO=SecureScan`
    - Optional: `DATABASE_URL=<postgresql-connection-string>` if persistent cloud storage is desired.
 
 ### Step D: Configure GitHub Repository Secrets (Manual)

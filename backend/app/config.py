@@ -50,9 +50,9 @@ class Settings(BaseSettings):
     uncertainty_threshold: float = 0.40
     history_retention_days: int = 30
 
-    # GitHub Integration (optional token, strictly server-side)
-    github_owner: str = "your-github-username"
-    github_repo: str = "securescan-ai"
+        # GitHub Integration (optional token, strictly server-side)
+    github_owner: str = "Ayush23072005"
+    github_repo: str = "SecureScan"
     github_token: str = ""
 
     # Paths
