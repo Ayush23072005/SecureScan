@@ -24,11 +24,11 @@ RUN apt-get update && \
     groupadd --gid 10001 appgroup && \
     useradd --uid 10001 --gid appgroup --shell /bin/false --create-home appuser
 
-# Install only production Python dependencies and remove build-only setuptools/wheel
+# Install only production Python dependencies and remove build-only tooling (pip/setuptools/wheel)
 COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r backend/requirements.txt && \
-    pip uninstall -y setuptools wheel && \
+    python -m pip uninstall -y setuptools wheel pip && \
     rm -rf /usr/local/lib/python3.11/ensurepip
 
 # Copy backend, shared ML module, and verified model/metadata artifacts
