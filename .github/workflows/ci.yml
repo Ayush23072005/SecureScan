@@ -180,7 +180,7 @@ jobs:
         run: docker build -t securescan-ai:trivy .
 
       - name: Run Trivy container vulnerability scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: securescan-ai:trivy
           format: json
