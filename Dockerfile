@@ -28,7 +28,8 @@ RUN apt-get update && \
 COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r backend/requirements.txt && \
-    pip uninstall -y setuptools wheel
+    pip uninstall -y setuptools wheel && \
+    rm -rf /usr/local/lib/python3.11/ensurepip
 
 # Copy backend, shared ML module, and verified model/metadata artifacts
 COPY backend ./backend
