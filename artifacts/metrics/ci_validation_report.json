@@ -1,5 +1,5 @@
 {
-  "validated_at_utc": "2026-12-11T12:44:15.529362+00:00",
+  "validated_at_utc": "2026-12-11T13:47:54.519619+00:00",
   "passed": true,
   "model_path": "C:\\SecureScan\\artifacts\\models\\production_model.joblib",
   "dataset_path": "C:\\SecureScan\\artifacts\\metadata\\ci_validation_sample.csv.gz",
@@ -26,7 +26,7 @@
         ]
       ]
     },
-    "inference_latency_ms": 0.2831,
+    "inference_latency_ms": 0.3007,
     "artifact_size_bytes": 113090,
     "artifact_size_mb": 0.1079,
     "sample_count": 4000
@@ -100,7 +100,7 @@
     {
       "check": "gate_inference_latency",
       "passed": true,
-      "detail": "Latency 0.2831ms <= 25.0ms"
+      "detail": "Latency 0.3007ms <= 25.0ms"
     },
     {
       "check": "gate_artifact_size",
