@@ -98,13 +98,13 @@ flowchart LR
 - **Dataset**: [UCI PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset) (`phiusiil-v1`)
 - **Label Mapping**: In UCI PhiUSIIL, native `label=1` denotes legitimate and `label=0` denotes phishing. `ml/prepare_data.py` normalizes this to `is_phishing = 1 - label` (`1` = phishing, `0` = legitimate) and verifies URL length/class sanity.
 - **Data Cleaning**: 235,795 raw rows -> 425 duplicate URLs removed -> 235,370 clean rows -> 120,000 stratified rows split by registrable domain (`train=84,784`, `val=15,999`, `test=19,217`, `domain_overlap_count=0`).
-- **Baseline Model Comparison (Validation Set, n=15,999, trained with apex-domain augmentation on `train` only)**:
-  - **Logistic Regression**: Accuracy `98.74%`, Phishing Recall `96.75%`, F1 `98.22%`, ROC-AUC `99.54%`
-  - **Decision Tree**: Accuracy `98.82%`, Phishing Recall `96.92%`, F1 `98.34%`, ROC-AUC `99.43%`
-  - **Random Forest**: Accuracy `98.84%`, Phishing Recall `96.90%`, F1 `98.37%`, ROC-AUC `99.52%`
-  - **Gradient Boosting (Selected)**: Accuracy `98.92%`, Phishing Recall `97.11%`, F1 `98.47%`, ROC-AUC `99.72%`, Latency `~0.34 ms`, Artifact `0.12 MB`
+- **Baseline Model Comparison (Validation Set, n=15,999, trained with apex & benign-path augmentation on `train` only)**:
+  - **Logistic Regression**: Accuracy `97.60%`, Phishing Recall `93.71%`, F1 `96.56%`, ROC-AUC `99.32%`
+  - **Decision Tree**: Accuracy `98.07%`, Phishing Recall `94.94%`, F1 `97.26%`, ROC-AUC `99.41%`
+  - **Random Forest**: Accuracy `98.24%`, Phishing Recall `95.25%`, F1 `97.50%`, ROC-AUC `99.72%`
+  - **Gradient Boosting (Selected, Sigmoid-Calibrated)**: Accuracy `98.96%`, Phishing Recall `97.22%`, F1 `98.54%`, ROC-AUC `99.78%`, Latency `~0.16 ms`, Artifact `0.30 MB`
 - **Held-Out Test Evaluation (n=19,217 unseen domains)**:
-  - Accuracy `98.67%`, Precision `99.91%`, Phishing Recall `97.21%`, F1 `98.54%`, ROC-AUC `99.83%`
+  - Accuracy `99.24%`, Precision `99.56%`, Phishing Recall `98.79%`, F1 `99.17%`, ROC-AUC `99.86%`
 - **Quality Gate Justification**: `ml/config.yaml` enforces `accuracy >= 0.85`, `phishing_recall >= 0.85`, `f1 >= 0.85`, `roc_auc >= 0.90`, `latency <= 25 ms`, and `artifact_size <= 25 MB` so any future model change or debiased retraining cannot silently regress below acceptable security tolerances.
 
 ## 7. Local Installation & Startup
