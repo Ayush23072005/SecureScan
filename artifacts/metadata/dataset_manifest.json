@@ -1,11 +1,13 @@
 {
-  "dataset_name": "UCI PhiUSIIL Phishing URL Dataset",
-  "dataset_version": "phiusiil-v1",
+  "dataset_name": "UCI PhiUSIIL + Supplementary WebFraud Phishing URL Corpus",
+  "dataset_version": "phiusiil-webfraud-v2",
   "source_url": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
-  "prepared_at_utc": "2026-12-11T12:28:14.011665+00:00",
+  "supplementary_source_url": "https://raw.githubusercontent.com/andreeadance12/DatasetWebFraudDetection/main/dataset.csv",
+  "prepared_at_utc": "2026-12-12T08:10:25.437815+00:00",
   "raw_zip_sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a",
   "raw_csv_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
-  "ci_sample_sha256": "b8e4a5e4861ef1df28a7392e06f4ccd986d6a9ed8d980390c6e81ad30b40a98d",
+  "webfraud_csv_sha256": "25d70a207e06a9214c9c5ab45fa05344a878c9cc164d610e0b34ee493dfae681",
+  "ci_sample_sha256": "1c85f4bf643927bc1ee60fea62f1dc0472239cad16f7a67454e0c8311e2cd9f1",
   "random_seed": 42,
   "cleaning_stats": {
     "raw_rows": 235795,
@@ -20,17 +22,22 @@
     "legit_mean_url_length": 27.23,
     "phish_mean_url_length": 46.22
   },
-  "sampled_rows": 120000,
+  "supplementary_stats": {
+    "rows": 9046,
+    "phishing_rows": 4926,
+    "legitimate_rows": 4120
+  },
+  "sampled_rows": 27046,
   "splits": {
-    "train_rows": 84784,
-    "val_rows": 15999,
-    "test_rows": 19217,
-    "train_phishing_rate": 0.4317,
-    "val_phishing_rate": 0.3595,
-    "test_phishing_rate": 0.4629,
+    "train_rows": 17681,
+    "val_rows": 4745,
+    "test_rows": 4620,
+    "train_phishing_rate": 0.4382,
+    "val_phishing_rate": 0.5218,
+    "test_phishing_rate": 0.5171,
     "domain_overlap_count": 0
   },
-  "feature_count": 28,
+  "feature_count": 32,
   "feature_names": [
     "url_length",
     "domain_length",
@@ -59,6 +66,10 @@
     "letter_ratio",
     "has_double_slash_in_path",
     "max_domain_label_length",
-    "tld_length"
+    "tld_length",
+    "has_shortener_domain",
+    "has_free_hosting_domain",
+    "vowel_ratio",
+    "max_consonant_streak"
   ]
 }

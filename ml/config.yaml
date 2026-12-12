@@ -1,16 +1,17 @@
 dataset:
   uci_url: "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip"
+  webfraud_url: "https://raw.githubusercontent.com/andreeadance12/DatasetWebFraudDetection/main/dataset.csv"
   raw_dir: "data/raw"
   processed_dir: "data/processed"
-  version: "phiusiil-v1"
-  # Max sample size per class for fast, reproducible local/CI training while preserving domain stratification
-  # Set to null to use full deduplicated dataset (~235k rows)
-  max_rows: 120000
+  version: "phiusiil-webfraud-v2"
+  # Balance PhiUSIIL (18k stratified sample) with WebFraud (~9k path-diverse real URLs)
+  # so root-only collection bias does not overwhelm deep benign URLs.
+  max_rows: 18000
   train_ratio: 0.70
   val_ratio: 0.15
   test_ratio: 0.15
   random_seed: 42
-  # Lightweight deterministic CI validation sample stored in tests/fixtures or artifacts/metadata
+  # Lightweight deterministic CI validation sample stored in artifacts/metadata
   ci_val_sample_size: 4000
 
 models:

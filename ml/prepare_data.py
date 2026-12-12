@@ -60,6 +60,57 @@ def download_uci_dataset(uci_url: str, raw_dir: Path, force: bool = False) -> Pa
     return zip_path
 
 
+def download_webfraud_dataset(
+    webfraud_url: str,
+    raw_dir: Path,
+    force: bool = False,
+) -> Path:
+    """Download supplementary public WebFraud URL dataset if not already cached."""
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = raw_dir / "webfraud_dataset.csv"
+    if csv_path.exists() and not force:
+        return csv_path
+
+    if not webfraud_url.startswith("https://"):
+        raise ValueError(f"Refusing non-HTTPS dataset URL: {webfraud_url}")
+
+    print(f"Downloading supplementary WebFraud dataset from {webfraud_url} ...")
+    with httpx.Client(timeout=60.0, follow_redirects=True) as client:
+        resp = client.get(
+            webfraud_url,
+            headers={"User-Agent": "SecureScan-AI-Dataset-Loader/1.0"},
+        )
+        resp.raise_for_status()
+        csv_path.write_bytes(resp.content)
+    return csv_path
+
+
+def validate_and_clean_webfraud(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Validate and clean the supplementary WebFraud CSV (url, verdict in {0, 1})."""
+    required_cols = {"url", "verdict"}
+    missing_cols = required_cols - set(df.columns)
+    if missing_cols:
+        raise ValueError(f"WebFraud dataset missing required columns: {sorted(missing_cols)}")
+
+    clean = df[["url", "verdict"]].rename(columns={"url": "URL"}).copy()
+    clean = clean.dropna(subset=["URL", "verdict"])
+    clean["URL"] = clean["URL"].astype(str).str.strip()
+    clean = clean[clean["URL"].str.len() > 0]
+    clean["verdict"] = pd.to_numeric(clean["verdict"], errors="coerce")
+    clean = clean.dropna(subset=["verdict"])
+    clean["is_phishing"] = clean["verdict"].astype(int)
+    unique_labels = set(clean["is_phishing"].unique().tolist())
+    if not unique_labels.issubset({0, 1}) or len(unique_labels) < 2:
+        raise ValueError(f"Unexpected WebFraud labels: {sorted(unique_labels)}")
+    clean = clean.drop_duplicates(subset=["URL"], keep="first").reset_index(drop=True)
+    stats = {
+        "rows": len(clean),
+        "phishing_rows": int((clean["is_phishing"] == 1).sum()),
+        "legitimate_rows": int((clean["is_phishing"] == 0).sum()),
+    }
+    return clean[["URL", "is_phishing"]], stats
+
+
 def extract_csv_from_zip(zip_path: Path, raw_dir: Path) -> Path:
     """Extract the dataset CSV safely from the downloaded zip archive."""
     with zipfile.ZipFile(zip_path, "r") as zf:
@@ -235,8 +286,23 @@ def prepare_dataset(config_path: Path = DEFAULT_CONFIG_PATH, force_download: boo
         )
         clean_df = clean_df.reset_index(drop=True)
 
+    webfraud_stats: dict | None = None
+    webfraud_sha: str | None = None
+    webfraud_url = ds_cfg.get("webfraud_url")
+    combined_df = clean_df[["URL", "is_phishing"]].copy()
+    if webfraud_url:
+        wf_path = download_webfraud_dataset(webfraud_url, raw_dir, force=force_download)
+        webfraud_sha = sha256_file(wf_path)
+        wf_raw = pd.read_csv(wf_path, low_memory=False)
+        wf_clean, webfraud_stats = validate_and_clean_webfraud(wf_raw)
+        combined_df = (
+            pd.concat([combined_df, wf_clean], ignore_index=True)
+            .drop_duplicates(subset=["URL"], keep="first")
+            .reset_index(drop=True)
+        )
+
     train_raw, val_raw, test_raw = domain_aware_split(
-        clean_df,
+        combined_df,
         train_ratio=float(ds_cfg["train_ratio"]),
         val_ratio=float(ds_cfg["val_ratio"]),
         test_ratio=float(ds_cfg["test_ratio"]),
@@ -256,7 +322,7 @@ def prepare_dataset(config_path: Path = DEFAULT_CONFIG_PATH, force_download: boo
     val_feat.to_csv(val_path, index=False)
     test_feat.to_csv(test_path, index=False)
 
-    # Create compact deterministic CI validation sample from held-out validation+test rows
+    # Create compact deterministic CI validation sample from held-out validation rows
     ci_sample_size = min(int(ds_cfg.get("ci_val_sample_size", 4000)), len(val_feat))
     ci_sample, _ = train_test_split(
         val_feat,
@@ -268,16 +334,19 @@ def prepare_dataset(config_path: Path = DEFAULT_CONFIG_PATH, force_download: boo
     ci_sample.to_csv(ci_sample_path, index=False, compression="gzip")
 
     manifest = {
-        "dataset_name": "UCI PhiUSIIL Phishing URL Dataset",
+        "dataset_name": "UCI PhiUSIIL + Supplementary WebFraud Phishing URL Corpus",
         "dataset_version": ds_cfg["version"],
         "source_url": ds_cfg["uci_url"],
+        "supplementary_source_url": webfraud_url,
         "prepared_at_utc": datetime.now(UTC).isoformat(),
         "raw_zip_sha256": sha256_file(zip_path),
         "raw_csv_sha256": sha256_file(csv_path),
+        "webfraud_csv_sha256": webfraud_sha,
         "ci_sample_sha256": sha256_file(ci_sample_path),
         "random_seed": seed,
         "cleaning_stats": clean_stats,
-        "sampled_rows": len(clean_df),
+        "supplementary_stats": webfraud_stats,
+        "sampled_rows": len(combined_df),
         "splits": {
             "train_rows": len(train_feat),
             "val_rows": len(val_feat),

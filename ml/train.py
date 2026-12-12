@@ -146,72 +146,35 @@ def load_split_xy(csv_path: Path) -> tuple[np.ndarray, np.ndarray]:
 
 
 def load_augmented_train_xy(csv_path: Path, seed: int) -> tuple[np.ndarray, np.ndarray]:
-    """Load training split with deterministic apex and benign-path augmentation.
+    """Load real training split with optional 'www.' canonicalization only.
 
-    In UCI PhiUSIIL, legitimate URLs were normalized to root homepages with a
-    'https://www.' prefix and zero path length. Augmenting ONLY the training split
-    with www-stripped apex URLs and generic benign paths prevents false positives
-    on normal deep URLs (e.g. https://youtube.com/channel_name) while keeping
-    validation and held-out test splits completely untouched.
+    Zero synthetic paths are generated. On existing legitimate URLs starting with
+    http(s)://www., the optional www-stripped apex variant is also included in the
+    training matrix so bare apex domains (e.g. https://youtube.com) are not
+    penalized solely for omitting 'www.'. Validation and test splits are untouched.
     """
+    _ = seed
     df = pd.read_csv(csv_path)
     missing = [col for col in FEATURE_NAMES if col not in df.columns]
     if missing:
         raise ValueError(f"Processed split {csv_path} missing features: {missing}")
 
-    legit_https = df[(df["is_phishing"] == 0) & (df["url"].str.startswith("https://"))]
-    sample_n = min(18000, len(legit_https))
-    if sample_n == 0:
+    legit_www = df[
+        (df["is_phishing"] == 0)
+        & (
+            df["url"].str.startswith("https://www.")
+            | df["url"].str.startswith("http://www.")
+        )
+    ]
+    if legit_www.empty:
         return (
             df[list(FEATURE_NAMES)].to_numpy(dtype=np.float64),
             df["is_phishing"].to_numpy(dtype=np.int64),
         )
 
-    rng = np.random.default_rng(seed)
-    sampled = legit_https.sample(n=sample_n, random_state=seed)
-    slugs = (
-        "about",
-        "channel",
-        "watch",
-        "docs",
-        "guide",
-        "blog",
-        "news",
-        "wiki",
-        "articles",
-        "overview",
-        "pricing",
-        "projects",
-        "library",
-        "reference",
-        "releases",
-        "profile",
-        "home",
-        "dashboard",
-        "search",
-        "tutorials",
-        "User12",
-        "RepoApp",
-    )
-    queries = ("", "", "", "?v=abc123", "?page=2", "?tab=overview", "?q=tutorial")
-
-    aug_urls: list[str] = []
-    for i, u in enumerate(sampled["url"].tolist()):
-        base = u.replace("https://www.", "https://", 1) if (i // 4) % 2 == 0 else u
-        mode = i % 4
-        if mode == 0:
-            aug_urls.append(base)
-        elif mode == 1:
-            aug_urls.append(f"{base}/{rng.choice(slugs)}")
-        elif mode == 2:
-            aug_urls.append(f"{base}/{rng.choice(slugs)}/{rng.choice(slugs)}{rng.choice(queries)}")
-        else:
-            aug_urls.append(
-                f"{base}/{rng.choice(slugs)}/{rng.choice(slugs)}/{rng.choice(slugs)}.html"
-            )
-
+    apex_urls = legit_www["url"].str.replace("://www.", "://", n=1, regex=False).tolist()
     aug_df = pd.DataFrame.from_records(
-        [extract_url_features(u) for u in aug_urls],
+        [extract_url_features(u) for u in apex_urls],
         columns=list(FEATURE_NAMES),
     )
     x_base = df[list(FEATURE_NAMES)].to_numpy(dtype=np.float64)

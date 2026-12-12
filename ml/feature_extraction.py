@@ -69,6 +69,56 @@ BRAND_KEYWORDS: tuple[str, ...] = (
     "steam",
     "outlook",
     "office365",
+    "discord",
+    "yandex",
+    "roblox",
+    "telegram",
+    "icloud",
+    "metamask",
+    "twitch",
+    "spotify",
+    "amex",
+    "docusign",
+)
+
+URL_SHORTENERS: frozenset[str] = frozenset(
+    {
+        "bit.ly",
+        "tinyurl.com",
+        "t.co",
+        "goo.gl",
+        "ow.ly",
+        "is.gd",
+        "buff.ly",
+        "rebrand.ly",
+        "cutt.ly",
+        "rb.gy",
+        "urlz.fr",
+        "lstu.fr",
+        "pxlme.me",
+        "keepo.io",
+        "tiny.cc",
+        "shorturl.at",
+    }
+)
+
+FREE_HOSTING_SUFFIXES: tuple[str, ...] = (
+    ".web.app",
+    ".firebaseapp.com",
+    ".netlify.app",
+    ".workers.dev",
+    ".pages.dev",
+    ".vercel.app",
+    ".webflow.io",
+    ".godaddysites.com",
+    ".blogspot.com",
+    ".000webhostapp.com",
+    ".herokuapp.com",
+    ".duckdns.org",
+    ".github.io",
+    "sites.google.com",
+    "tribelio.page",
+    ".tribelio.page",
 )
 
 RISKY_TLDS: tuple[str, ...] = (
@@ -125,6 +175,10 @@ FEATURE_NAMES: tuple[str, ...] = (
     "has_double_slash_in_path",
     "max_domain_label_length",
     "tld_length",
+    "has_shortener_domain",
+    "has_free_hosting_domain",
+    "vowel_ratio",
+    "max_consonant_streak",
 )
 
 
@@ -274,7 +328,14 @@ def extract_url_features(raw_url: str) -> dict[str, float]:
     url_len = len(raw_clean)
     num_digits = sum(1 for ch in raw_clean if ch.isdigit())
     num_letters = sum(1 for ch in raw_clean if ch.isalpha())
+    num_vowels = sum(1 for ch in raw_clean.lower() if ch in "aeiou")
     num_special = sum(1 for ch in raw_clean if ch in SPECIAL_CHARS)
+    consonant_runs = re.findall(r"[bcdfghjklmnpqrstvwxyz]+", f"{hostname}{path.lower()}")
+    max_consonant_streak = max((len(run) for run in consonant_runs), default=0)
+    has_shortener = int(hostname in URL_SHORTENERS)
+    has_free_hosting = int(
+        any(hostname == suf or hostname.endswith(suf) for suf in FREE_HOSTING_SUFFIXES)
+    )
 
     lowered = raw_clean.lower()
     suspicious_kw_count = sum(1 for kw in SUSPICIOUS_KEYWORDS if kw in lowered)
@@ -320,6 +381,10 @@ def extract_url_features(raw_url: str) -> dict[str, float]:
         "has_double_slash_in_path": float(int("//" in path)),
         "max_domain_label_length": float(max_label_len),
         "tld_length": float(len(tld)),
+        "has_shortener_domain": float(has_shortener),
+        "has_free_hosting_domain": float(has_free_hosting),
+        "vowel_ratio": round(num_vowels / num_letters, 6) if num_letters > 0 else 0.0,
+        "max_consonant_streak": float(max_consonant_streak),
     }
     return features
 
@@ -501,6 +566,29 @@ def detect_risk_indicators(features: dict[str, float], raw_url: str) -> list[Ris
                 detail=(
                     "Contains '//' inside the path, sometimes used in "
                     "open-redirect obfuscation."
+                ),
+            )
+        )
+    if features["has_shortener_domain"] > 0:
+        indicators.append(
+            RiskIndicator(
+                code="URL_SHORTENER",
+                label="URL shortener domain",
+                severity="medium",
+                detail=(
+                    "Uses a link-shortening service that obscures the true destination URL."
+                ),
+            )
+        )
+    if features["has_free_hosting_domain"] > 0:
+        indicators.append(
+            RiskIndicator(
+                code="FREE_HOSTING_PLATFORM",
+                label="User-hosted / free static platform",
+                severity="medium",
+                detail=(
+                    "Hosted on a free/ephemeral publishing subdomain commonly abused "
+                    "for credential-harvesting pages."
                 ),
             )
         )
