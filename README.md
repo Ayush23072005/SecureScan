@@ -1,8 +1,7 @@
 # SecureScan AI — Intelligent Phishing URL Detection with Automated DevSecOps & MLOps
 
 > **Repository URL**: https://github.com/Ayush23072005/SecureScan  
-> **Live Application URL**: `<PENDING_LIVE_RENDER_URL>`  
-> *(Replace `<PENDING_LIVE_RENDER_URL>` once you create the Render service using the setup guide below.)*
+> **Live Application URL**: https://securescan-ai-i595.onrender.com
 
 ## 1. Introduction & Problem Statement
 
@@ -99,13 +98,13 @@ flowchart LR
 - **Dataset**: [UCI PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset) (`phiusiil-v1`)
 - **Label Mapping**: In UCI PhiUSIIL, native `label=1` denotes legitimate and `label=0` denotes phishing. `ml/prepare_data.py` normalizes this to `is_phishing = 1 - label` (`1` = phishing, `0` = legitimate) and verifies URL length/class sanity.
 - **Data Cleaning**: 235,795 raw rows -> 425 duplicate URLs removed -> 235,370 clean rows -> 120,000 stratified rows split by registrable domain (`train=84,784`, `val=15,999`, `test=19,217`, `domain_overlap_count=0`).
-- **Baseline Model Comparison (Validation Set, n=15,999)**:
-  - **Logistic Regression**: Accuracy `99.49%`, Phishing Recall `98.75%`, F1 `99.28%`, ROC-AUC `99.70%`
-  - **Decision Tree**: Accuracy `99.61%`, Phishing Recall `99.08%`, F1 `99.45%`, ROC-AUC `99.62%`
-  - **Random Forest**: Accuracy `99.60%`, Phishing Recall `99.06%`, F1 `99.44%`, ROC-AUC `99.75%`
-  - **Gradient Boosting (Selected)**: Accuracy `99.66%`, Phishing Recall `99.15%`, F1 `99.52%`, ROC-AUC `99.79%`, Latency `~0.17 ms`, Artifact `0.11 MB`
+- **Baseline Model Comparison (Validation Set, n=15,999, trained with apex-domain augmentation on `train` only)**:
+  - **Logistic Regression**: Accuracy `98.74%`, Phishing Recall `96.75%`, F1 `98.22%`, ROC-AUC `99.54%`
+  - **Decision Tree**: Accuracy `98.82%`, Phishing Recall `96.92%`, F1 `98.34%`, ROC-AUC `99.43%`
+  - **Random Forest**: Accuracy `98.84%`, Phishing Recall `96.90%`, F1 `98.37%`, ROC-AUC `99.52%`
+  - **Gradient Boosting (Selected)**: Accuracy `98.92%`, Phishing Recall `97.11%`, F1 `98.47%`, ROC-AUC `99.72%`, Latency `~0.34 ms`, Artifact `0.12 MB`
 - **Held-Out Test Evaluation (n=19,217 unseen domains)**:
-  - Accuracy `99.64%`, Precision `99.90%`, Phishing Recall `99.33%`, F1 `99.61%`, ROC-AUC `99.87%`
+  - Accuracy `98.67%`, Precision `99.91%`, Phishing Recall `97.21%`, F1 `98.54%`, ROC-AUC `99.83%`
 - **Quality Gate Justification**: `ml/config.yaml` enforces `accuracy >= 0.85`, `phishing_recall >= 0.85`, `f1 >= 0.85`, `roc_auc >= 0.90`, `latency <= 25 ms`, and `artifact_size <= 25 MB` so any future model change or debiased retraining cannot silently regress below acceptable security tolerances.
 
 ## 7. Local Installation & Startup

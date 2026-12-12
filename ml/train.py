@@ -24,7 +24,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
 from ml.evaluate import evaluate_classifier
-from ml.feature_extraction import FEATURE_NAMES
+from ml.feature_extraction import FEATURE_NAMES, extract_url_features
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "ml" / "config.yaml"
@@ -145,6 +145,44 @@ def load_split_xy(csv_path: Path) -> tuple[np.ndarray, np.ndarray]:
     return x, y
 
 
+def load_augmented_train_xy(csv_path: Path, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    """Load training split with deterministic apex-domain normalization augmentation.
+
+    In UCI PhiUSIIL, legitimate URLs were normalized with a 'https://www.' prefix and
+    no trailing slash. Augmenting ONLY the training split with 'www.'-stripped apex
+    and trailing-slash variants prevents false positives on legitimate apex domains
+    (e.g. https://youtube.com) while keeping validation and test splits untouched.
+    """
+    df = pd.read_csv(csv_path)
+    missing = [col for col in FEATURE_NAMES if col not in df.columns]
+    if missing:
+        raise ValueError(f"Processed split {csv_path} missing features: {missing}")
+
+    legit_www = df[(df["is_phishing"] == 0) & (df["url"].str.startswith("https://www."))]
+    sample_n = min(15000, len(legit_www))
+    if sample_n == 0:
+        return (
+            df[list(FEATURE_NAMES)].to_numpy(dtype=np.float64),
+            df["is_phishing"].to_numpy(dtype=np.int64),
+        )
+
+    sampled = legit_www.sample(n=sample_n, random_state=seed)
+    apex_urls = sampled["url"].str.replace("https://www.", "https://", n=1, regex=False).tolist()
+    slash_urls = [u + "/" for u in apex_urls[: min(5000, len(apex_urls))]]
+    aug_urls = apex_urls + slash_urls
+
+    aug_df = pd.DataFrame.from_records(
+        [extract_url_features(u) for u in aug_urls],
+        columns=list(FEATURE_NAMES),
+    )
+    x_base = df[list(FEATURE_NAMES)].to_numpy(dtype=np.float64)
+    y_base = df["is_phishing"].to_numpy(dtype=np.int64)
+    x_aug = aug_df.to_numpy(dtype=np.float64)
+    y_aug = np.zeros(len(aug_df), dtype=np.int64)
+
+    return np.vstack([x_base, x_aug]), np.concatenate([y_base, y_aug])
+
+
 def train_pipeline(config_path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
     """Train all candidate models, select the winner, evaluate on test set, and save artifacts."""
     with config_path.open("r", encoding="utf-8") as f:
@@ -165,11 +203,10 @@ def train_pipeline(config_path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
     with manifest_path.open("r", encoding="utf-8") as f:
         dataset_manifest = json.load(f)
 
-    x_train, y_train = load_split_xy(processed_dir / "train.csv")
+    seed = int(cfg["models"]["random_seed"])
+    x_train, y_train = load_augmented_train_xy(processed_dir / "train.csv", seed=seed)
     x_val, y_val = load_split_xy(processed_dir / "val.csv")
     x_test, y_test = load_split_xy(processed_dir / "test.csv")
-
-    seed = int(cfg["models"]["random_seed"])
     candidates = build_candidate_models(cfg, seed)
     sel_cfg = cfg["selection"]
     gates = cfg["quality_gates"]

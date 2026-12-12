@@ -38,12 +38,19 @@ def test_production_model_contract() -> None:
     model = joblib.load(model_path)
 
     sample_urls = [
-        "https://www.example.com/docs/getting-started",
+        "https://www.example.com",
+        "https://example.com",
+        "https://youtube.com",
         "http://198.51.100.42/paypal-login/verify?session=12345",
     ]
     rows = [extract_url_features(u) for u in sample_urls]
     x = pd.DataFrame.from_records(rows, columns=list(FEATURE_NAMES)).to_numpy(dtype=np.float64)
     probs = model.predict_proba(x)
-    assert probs.shape == (2, 2)
+    assert probs.shape == (4, 2)
     assert np.all((probs >= 0.0) & (probs <= 1.0))
     assert np.allclose(probs.sum(axis=1), 1.0, atol=1e-5)
+    # Verify legitimate apex domains do not false-positive due to www. prefix bias
+    assert probs[0, 1] < 0.40
+    assert probs[1, 1] < 0.40
+    assert probs[2, 1] < 0.40
+    assert probs[3, 1] > 0.70
