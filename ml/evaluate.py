@@ -48,13 +48,19 @@ def compute_roc_curve_points(
 def extract_feature_importance(model: Any, feature_names: list[str]) -> list[dict[str, Any]]:
     """Extract normalized feature importance scores from supported estimators."""
     estimator = model
-    if hasattr(model, "named_steps"):
-        # Unwrap sklearn Pipeline
-        last_step_name = list(model.named_steps.keys())[-1]
-        estimator = model.named_steps[last_step_name]
     if hasattr(estimator, "calibrated_classifiers_") and estimator.calibrated_classifiers_:
-        base = estimator.calibrated_classifiers_[0].estimator
-        estimator = base
+        estimator = estimator.calibrated_classifiers_[0].estimator
+
+    keep_indices: list[int] | None = None
+    if hasattr(estimator, "named_steps"):
+        selector = estimator.named_steps.get("select")
+        if selector is not None and hasattr(selector, "transformers_"):
+            for name, _, cols in selector.transformers_:
+                if name == "keep" and isinstance(cols, list):
+                    keep_indices = [int(i) for i in cols]
+                    break
+        last_step_name = list(estimator.named_steps.keys())[-1]
+        estimator = estimator.named_steps[last_step_name]
 
     raw_importances: np.ndarray | None = None
     if hasattr(estimator, "feature_importances_"):
@@ -62,7 +68,16 @@ def extract_feature_importance(model: Any, feature_names: list[str]) -> list[dic
     elif hasattr(estimator, "coef_"):
         raw_importances = np.abs(np.asarray(estimator.coef_, dtype=float)).ravel()
 
-    if raw_importances is None or len(raw_importances) != len(feature_names):
+    if raw_importances is None:
+        return []
+
+    if keep_indices is not None and len(raw_importances) == len(keep_indices):
+        full_importances = np.zeros(len(feature_names), dtype=float)
+        for src_idx, val in zip(keep_indices, raw_importances, strict=True):
+            if 0 <= src_idx < len(feature_names):
+                full_importances[src_idx] = float(val)
+        raw_importances = full_importances
+    elif len(raw_importances) != len(feature_names):
         return []
 
     total = float(raw_importances.sum())

@@ -1,38 +1,38 @@
 {
-  "generated_at_utc": "2026-12-12T08:10:28.735199+00:00",
-  "model_version": "gradient_boosting-20261212-081028",
+  "generated_at_utc": "2026-12-12T08:30:15.815595+00:00",
+  "model_version": "gradient_boosting-20261212-083015",
   "algorithm": "Gradient Boosting",
   "calibrated": false,
-  "dataset_version": "phiusiil-webfraud-v2",
-  "git_commit": "99c3f36e",
+  "dataset_version": "phiusiil-webfraud-v3",
+  "git_commit": "7cd1b113",
   "artifact_path": "artifacts/models/production_model.joblib",
-  "artifact_sha256": "65d485c3c0d6803d233670d563e64d18647713c0544a2d1b73ae330df5e0864c",
+  "artifact_sha256": "12b14e76565e0ae9ff6fe14647c05d17c56b75c17390948fb0238cf65914e7bb",
   "validation_metrics": {
-    "accuracy": 0.9305,
-    "precision": 0.9218,
-    "recall": 0.9471,
-    "f1_score": 0.9343,
-    "roc_auc": 0.9614,
-    "brier_score": 0.0585,
+    "accuracy": 0.9207,
+    "precision": 0.8875,
+    "recall": 0.8909,
+    "f1_score": 0.8892,
+    "roc_auc": 0.97,
+    "brier_score": 0.0603,
     "confusion_matrix": {
-      "tn": 2070,
-      "fp": 199,
-      "fn": 131,
-      "tp": 2345,
+      "tn": 1299,
+      "fp": 87,
+      "fn": 84,
+      "tp": 686,
       "matrix": [
         [
-          2070,
-          199
+          1299,
+          87
         ],
         [
-          131,
-          2345
+          84,
+          686
         ]
       ]
     },
-    "inference_latency_ms": 0.1618,
-    "artifact_size_bytes": 310068,
-    "artifact_size_mb": 0.2957,
+    "inference_latency_ms": 0.4107,
+    "artifact_size_bytes": 302836,
+    "artifact_size_mb": 0.2888,
     "roc_curve": [
       {
         "fpr": 0.0,
@@ -41,783 +41,397 @@
       },
       {
         "fpr": 0.0,
-        "tpr": 0.059,
-        "threshold": 0.9991
+        "tpr": 0.0636,
+        "threshold": 0.9968
       },
-      {
-        "fpr": 0.0018,
-        "tpr": 0.1292,
-        "threshold": 0.9984
-      },
-      {
-        "fpr": 0.0044,
-        "tpr": 0.1826,
-        "threshold": 0.9977
-      },
-      {
-        "fpr": 0.0057,
-        "tpr": 0.2367,
-        "threshold": 0.997
-      },
-      {
-        "fpr": 0.0088,
-        "tpr": 0.273,
-        "threshold": 0.9964
-      },
-      {
-        "fpr": 0.011,
-        "tpr": 0.3094,
-        "threshold": 0.996
-      },
-      {
-        "fpr": 0.0137,
-        "tpr": 0.3417,
-        "threshold": 0.9953
-      },
-      {
-        "fpr": 0.0172,
-        "tpr": 0.3647,
-        "threshold": 0.9949
-      },
-      {
-        "fpr": 0.0212,
-        "tpr": 0.4039,
-        "threshold": 0.9938
-      },
-      {
-        "fpr": 0.0242,
-        "tpr": 0.4398,
-        "threshold": 0.9926
-      },
-      {
-        "fpr": 0.0282,
-        "tpr": 0.4572,
-        "threshold": 0.9919
-      },
-      {
-        "fpr": 0.0322,
-        "tpr": 0.4721,
-        "threshold": 0.9912
-      },
-      {
-        "fpr": 0.0366,
-        "tpr": 0.4968,
-        "threshold": 0.9898
-      },
-      {
-        "fpr": 0.0414,
-        "tpr": 0.5198,
-        "threshold": 0.9883
-      },
-      {
-        "fpr": 0.0432,
-        "tpr": 0.5561,
-        "threshold": 0.9861
-      },
-      {
-        "fpr": 0.0458,
-        "tpr": 0.5808,
-        "threshold": 0.9835
-      },
-      {
-        "fpr": 0.0494,
-        "tpr": 0.6393,
-        "threshold": 0.9752
-      },
-      {
-        "fpr": 0.0511,
-        "tpr": 0.6955,
-        "threshold": 0.9627
-      },
-      {
-        "fpr": 0.052,
-        "tpr": 0.7351,
-        "threshold": 0.9536
-      },
-      {
-        "fpr": 0.0533,
-        "tpr": 0.7859,
-        "threshold": 0.9355
-      },
-      {
-        "fpr": 0.056,
-        "tpr": 0.8267,
-        "threshold": 0.9125
-      },
-      {
-        "fpr": 0.0604,
-        "tpr": 0.8647,
-        "threshold": 0.8755
-      },
-      {
-        "fpr": 0.0665,
-        "tpr": 0.8982,
-        "threshold": 0.7923
-      },
-      {
-        "fpr": 0.0723,
-        "tpr": 0.9184,
-        "threshold": 0.712
-      },
-      {
-        "fpr": 0.0793,
-        "tpr": 0.9338,
-        "threshold": 0.5832
-      },
-      {
-        "fpr": 0.0877,
-        "tpr": 0.9471,
-        "threshold": 0.5007
-      },
-      {
-        "fpr": 0.0965,
-        "tpr": 0.9568,
-        "threshold": 0.412
-      },
-      {
-        "fpr": 0.1084,
-        "tpr": 0.9637,
-        "threshold": 0.3543
-      },
-      {
-        "fpr": 0.1305,
-        "tpr": 0.9685,
-        "threshold": 0.2824
-      },
-      {
-        "fpr": 0.1503,
-        "tpr": 0.9737,
-        "threshold": 0.2074
-      },
-      {
-        "fpr": 0.1692,
-        "tpr": 0.9806,
-        "threshold": 0.1594
-      },
-      {
-        "fpr": 0.1939,
-        "tpr": 0.9842,
-        "threshold": 0.116
-      },
-      {
-        "fpr": 0.2102,
-        "tpr": 0.9891,
-        "threshold": 0.0951
-      },
-      {
-        "fpr": 0.2362,
-        "tpr": 0.9927,
-        "threshold": 0.0715
-      },
-      {
-        "fpr": 0.2829,
-        "tpr": 0.9964,
-        "threshold": 0.033
-      },
-      {
-        "fpr": 0.3848,
-        "tpr": 0.998,
-        "threshold": 0.011
-      },
-      {
-        "fpr": 0.4456,
-        "tpr": 0.998,
-        "threshold": 0.0077
-      },
-      {
-        "fpr": 0.4844,
-        "tpr": 0.998,
-        "threshold": 0.0064
-      },
-      {
-        "fpr": 0.5104,
-        "tpr": 0.998,
-        "threshold": 0.0058
-      },
-      {
-        "fpr": 0.5416,
-        "tpr": 0.998,
-        "threshold": 0.0054
-      },
-      {
-        "fpr": 0.5888,
-        "tpr": 0.998,
-        "threshold": 0.0047
-      },
-      {
-        "fpr": 0.6567,
-        "tpr": 0.998,
-        "threshold": 0.0045
-      },
-      {
-        "fpr": 0.714,
-        "tpr": 0.9984,
-        "threshold": 0.0044
-      },
-      {
-        "fpr": 0.7528,
-        "tpr": 0.9992,
-        "threshold": 0.0041
-      },
-      {
-        "fpr": 0.8109,
-        "tpr": 0.9996,
-        "threshold": 0.0039
-      },
-      {
-        "fpr": 0.8889,
-        "tpr": 1.0,
-        "threshold": 0.0038
-      },
-      {
-        "fpr": 0.9282,
-        "tpr": 1.0,
-        "threshold": 0.0036
-      },
-      {
-        "fpr": 0.9617,
-        "tpr": 1.0,
-        "threshold": 0.0034
-      },
-      {
-        "fpr": 1.0,
-        "tpr": 1.0,
-        "threshold": 0.0018
-      }
-    ],
-    "feature_importance": [
-      {
-        "feature": "digit_ratio",
-        "importance": 0.25376
-      },
-      {
-        "feature": "path_length",
-        "importance": 0.221588
-      },
-      {
-        "feature": "is_https",
-        "importance": 0.1686
-      },
-      {
-        "feature": "domain_length",
-        "importance": 0.091868
-      },
-      {
-        "feature": "has_free_hosting_domain",
-        "importance": 0.041894
-      },
-      {
-        "feature": "num_special_chars",
-        "importance": 0.030386
-      },
-      {
-        "feature": "max_consonant_streak",
-        "importance": 0.028996
-      },
-      {
-        "feature": "num_digits",
-        "importance": 0.02331
-      },
-      {
-        "feature": "has_risky_tld",
-        "importance": 0.016757
-      },
-      {
-        "feature": "tld_length",
-        "importance": 0.01655
-      },
-      {
-        "feature": "num_path_segments",
-        "importance": 0.014048
-      },
-      {
-        "feature": "num_hyphens",
-        "importance": 0.013758
-      },
-      {
-        "feature": "char_entropy",
-        "importance": 0.011884
-      },
-      {
-        "feature": "suspicious_keyword_count",
-        "importance": 0.009385
-      },
-      {
-        "feature": "max_domain_label_length",
-        "importance": 0.00922
-      },
-      {
-        "feature": "vowel_ratio",
-        "importance": 0.009051
-      },
-      {
-        "feature": "letter_ratio",
-        "importance": 0.007441
-      },
-      {
-        "feature": "url_length",
-        "importance": 0.007421
-      },
-      {
-        "feature": "num_subdomains",
-        "importance": 0.005845
-      },
-      {
-        "feature": "has_shortener_domain",
-        "importance": 0.004011
-      },
-      {
-        "feature": "brand_keyword_count",
-        "importance": 0.003545
-      },
-      {
-        "feature": "num_dots",
-        "importance": 0.003004
-      },
-      {
-        "feature": "has_percent_encoding",
-        "importance": 0.00282
-      },
-      {
-        "feature": "query_length",
-        "importance": 0.002128
-      },
-      {
-        "feature": "num_query_params",
-        "importance": 0.001572
-      },
-      {
-        "feature": "has_fragment",
-        "importance": 0.000662
-      },
-      {
-        "feature": "has_long_domain_label",
-        "importance": 0.00036
-      },
-      {
-        "feature": "has_punycode",
-        "importance": 7e-05
-      },
-      {
-        "feature": "has_repeated_chars",
-        "importance": 5.9e-05
-      },
-      {
-        "feature": "has_ip_address",
-        "importance": 6e-06
-      },
-      {
-        "feature": "has_userinfo",
-        "importance": 0.0
-      },
-      {
-        "feature": "has_double_slash_in_path",
-        "importance": 0.0
-      }
-    ],
-    "sample_count": 4745
-  },
-  "test_metrics": {
-    "accuracy": 0.963,
-    "precision": 0.978,
-    "recall": 0.9498,
-    "f1_score": 0.9637,
-    "roc_auc": 0.9913,
-    "brier_score": 0.0325,
-    "confusion_matrix": {
-      "tn": 2180,
-      "fp": 51,
-      "fn": 120,
-      "tp": 2269,
-      "matrix": [
-        [
-          2180,
-          51
-        ],
-        [
-          120,
-          2269
-        ]
-      ]
-    },
-    "inference_latency_ms": 0.152,
-    "artifact_size_bytes": 310068,
-    "artifact_size_mb": 0.2957,
-    "roc_curve": [
       {
         "fpr": 0.0,
-        "tpr": 0.0,
-        "threshold": 1.0
+        "tpr": 0.1532,
+        "threshold": 0.9935
       },
       {
-        "fpr": 0.0004,
-        "tpr": 0.0398,
-        "threshold": 0.9992
+        "fpr": 0.0,
+        "tpr": 0.3013,
+        "threshold": 0.9853
       },
       {
-        "fpr": 0.0004,
-        "tpr": 0.1402,
-        "threshold": 0.9977
+        "fpr": 0.0014,
+        "tpr": 0.3844,
+        "threshold": 0.9772
       },
       {
-        "fpr": 0.0009,
-        "tpr": 0.2114,
-        "threshold": 0.9959
+        "fpr": 0.0036,
+        "tpr": 0.461,
+        "threshold": 0.9636
       },
       {
-        "fpr": 0.0009,
-        "tpr": 0.2796,
-        "threshold": 0.9922
-      },
-      {
-        "fpr": 0.0009,
-        "tpr": 0.3524,
-        "threshold": 0.9849
-      },
-      {
-        "fpr": 0.0009,
-        "tpr": 0.4362,
-        "threshold": 0.9684
-      },
-      {
-        "fpr": 0.0013,
-        "tpr": 0.4709,
-        "threshold": 0.9622
-      },
-      {
-        "fpr": 0.0018,
-        "tpr": 0.5002,
-        "threshold": 0.9548
-      },
-      {
-        "fpr": 0.0031,
-        "tpr": 0.5341,
-        "threshold": 0.9468
-      },
-      {
-        "fpr": 0.0031,
-        "tpr": 0.5797,
-        "threshold": 0.9334
-      },
-      {
-        "fpr": 0.0045,
-        "tpr": 0.6103,
-        "threshold": 0.9246
-      },
-      {
-        "fpr": 0.0054,
-        "tpr": 0.6383,
-        "threshold": 0.9162
-      },
-      {
-        "fpr": 0.0058,
-        "tpr": 0.6752,
-        "threshold": 0.902
-      },
-      {
-        "fpr": 0.0067,
-        "tpr": 0.7179,
-        "threshold": 0.8838
-      },
-      {
-        "fpr": 0.0076,
-        "tpr": 0.7539,
-        "threshold": 0.8544
-      },
-      {
-        "fpr": 0.0085,
-        "tpr": 0.7915,
-        "threshold": 0.8221
+        "fpr": 0.0065,
+        "tpr": 0.5468,
+        "threshold": 0.9392
       },
       {
         "fpr": 0.0094,
-        "tpr": 0.8313,
-        "threshold": 0.7832
+        "tpr": 0.5844,
+        "threshold": 0.9215
       },
       {
-        "fpr": 0.0121,
-        "tpr": 0.8619,
-        "threshold": 0.7438
+        "fpr": 0.013,
+        "tpr": 0.6091,
+        "threshold": 0.9106
       },
       {
-        "fpr": 0.0126,
-        "tpr": 0.8974,
-        "threshold": 0.6941
+        "fpr": 0.0159,
+        "tpr": 0.6325,
+        "threshold": 0.8971
       },
       {
-        "fpr": 0.0143,
-        "tpr": 0.9263,
-        "threshold": 0.6185
+        "fpr": 0.0195,
+        "tpr": 0.6818,
+        "threshold": 0.8809
       },
       {
-        "fpr": 0.0179,
-        "tpr": 0.9397,
-        "threshold": 0.5679
+        "fpr": 0.0238,
+        "tpr": 0.7234,
+        "threshold": 0.8656
       },
       {
-        "fpr": 0.0229,
-        "tpr": 0.9498,
-        "threshold": 0.5017
+        "fpr": 0.0289,
+        "tpr": 0.7532,
+        "threshold": 0.8447
       },
       {
-        "fpr": 0.0264,
-        "tpr": 0.9636,
-        "threshold": 0.4084
+        "fpr": 0.0317,
+        "tpr": 0.8143,
+        "threshold": 0.7779
       },
       {
-        "fpr": 0.0359,
-        "tpr": 0.9703,
-        "threshold": 0.3271
+        "fpr": 0.0354,
+        "tpr": 0.826,
+        "threshold": 0.7557
       },
       {
-        "fpr": 0.0533,
-        "tpr": 0.9749,
-        "threshold": 0.2448
+        "fpr": 0.0411,
+        "tpr": 0.8429,
+        "threshold": 0.702
       },
       {
-        "fpr": 0.0641,
-        "tpr": 0.9799,
-        "threshold": 0.202
+        "fpr": 0.0455,
+        "tpr": 0.8584,
+        "threshold": 0.645
       },
       {
-        "fpr": 0.0852,
-        "tpr": 0.9845,
-        "threshold": 0.1511
+        "fpr": 0.0498,
+        "tpr": 0.8675,
+        "threshold": 0.5849
       },
       {
-        "fpr": 0.1094,
-        "tpr": 0.9883,
-        "threshold": 0.1185
+        "fpr": 0.0606,
+        "tpr": 0.8792,
+        "threshold": 0.5324
       },
       {
-        "fpr": 0.1313,
-        "tpr": 0.9912,
-        "threshold": 0.0951
+        "fpr": 0.0685,
+        "tpr": 0.8987,
+        "threshold": 0.457
       },
       {
-        "fpr": 0.1519,
-        "tpr": 0.9941,
-        "threshold": 0.0802
+        "fpr": 0.0772,
+        "tpr": 0.9065,
+        "threshold": 0.3922
       },
       {
-        "fpr": 0.2026,
-        "tpr": 0.9954,
-        "threshold": 0.0528
+        "fpr": 0.0866,
+        "tpr": 0.9156,
+        "threshold": 0.35
       },
       {
-        "fpr": 0.2416,
-        "tpr": 0.9958,
-        "threshold": 0.0374
+        "fpr": 0.096,
+        "tpr": 0.9247,
+        "threshold": 0.2965
       },
       {
-        "fpr": 0.3232,
-        "tpr": 0.9975,
-        "threshold": 0.015
+        "fpr": 0.1003,
+        "tpr": 0.9351,
+        "threshold": 0.2769
       },
       {
-        "fpr": 0.3711,
-        "tpr": 0.9979,
-        "threshold": 0.011
+        "fpr": 0.1162,
+        "tpr": 0.9416,
+        "threshold": 0.2249
       },
       {
-        "fpr": 0.4164,
-        "tpr": 0.9979,
-        "threshold": 0.0084
+        "fpr": 0.1291,
+        "tpr": 0.9481,
+        "threshold": 0.1929
       },
       {
-        "fpr": 0.4518,
-        "tpr": 0.9983,
-        "threshold": 0.0066
+        "fpr": 0.1429,
+        "tpr": 0.9558,
+        "threshold": 0.1524
       },
       {
-        "fpr": 0.476,
-        "tpr": 0.9983,
-        "threshold": 0.0061
+        "fpr": 0.1616,
+        "tpr": 0.9623,
+        "threshold": 0.1171
       },
       {
-        "fpr": 0.5101,
+        "fpr": 0.1876,
+        "tpr": 0.9701,
+        "threshold": 0.0915
+      },
+      {
+        "fpr": 0.2338,
+        "tpr": 0.9753,
+        "threshold": 0.0647
+      },
+      {
+        "fpr": 0.3095,
+        "tpr": 0.9805,
+        "threshold": 0.0456
+      },
+      {
+        "fpr": 0.3398,
+        "tpr": 0.9857,
+        "threshold": 0.038
+      },
+      {
+        "fpr": 0.4105,
+        "tpr": 0.9896,
+        "threshold": 0.0235
+      },
+      {
+        "fpr": 0.4827,
+        "tpr": 0.9935,
+        "threshold": 0.0149
+      },
+      {
+        "fpr": 0.557,
+        "tpr": 0.9935,
+        "threshold": 0.0116
+      },
+      {
+        "fpr": 0.5967,
+        "tpr": 0.9935,
+        "threshold": 0.0106
+      },
+      {
+        "fpr": 0.632,
+        "tpr": 0.9935,
+        "threshold": 0.0102
+      },
+      {
+        "fpr": 0.6573,
+        "tpr": 0.9948,
+        "threshold": 0.0098
+      },
+      {
+        "fpr": 0.6905,
+        "tpr": 0.9961,
+        "threshold": 0.0094
+      },
+      {
+        "fpr": 0.7063,
+        "tpr": 0.9961,
+        "threshold": 0.0092
+      },
+      {
+        "fpr": 0.7251,
+        "tpr": 0.9974,
+        "threshold": 0.0091
+      },
+      {
+        "fpr": 0.7489,
+        "tpr": 0.9974,
+        "threshold": 0.0089
+      },
+      {
+        "fpr": 0.7864,
+        "tpr": 0.9974,
+        "threshold": 0.0086
+      },
+      {
+        "fpr": 0.8276,
+        "tpr": 0.9974,
+        "threshold": 0.0079
+      },
+      {
+        "fpr": 0.8687,
         "tpr": 0.9987,
-        "threshold": 0.0057
+        "threshold": 0.0073
       },
       {
-        "fpr": 0.5294,
-        "tpr": 0.9987,
-        "threshold": 0.0053
+        "fpr": 0.8932,
+        "tpr": 1.0,
+        "threshold": 0.007
       },
       {
-        "fpr": 0.567,
-        "tpr": 0.9987,
-        "threshold": 0.0048
+        "fpr": 0.9192,
+        "tpr": 1.0,
+        "threshold": 0.0068
       },
       {
-        "fpr": 0.5984,
-        "tpr": 0.9992,
-        "threshold": 0.0046
+        "fpr": 0.9473,
+        "tpr": 1.0,
+        "threshold": 0.0063
       },
       {
-        "fpr": 0.6562,
-        "tpr": 0.9992,
-        "threshold": 0.0044
-      },
-      {
-        "fpr": 0.7293,
-        "tpr": 0.9992,
-        "threshold": 0.0043
-      },
-      {
-        "fpr": 0.7665,
-        "tpr": 0.9992,
-        "threshold": 0.004
-      },
-      {
-        "fpr": 0.8498,
-        "tpr": 0.9992,
-        "threshold": 0.0038
-      },
-      {
-        "fpr": 0.9045,
-        "tpr": 0.9992,
-        "threshold": 0.0037
-      },
-      {
-        "fpr": 0.931,
-        "tpr": 0.9996,
-        "threshold": 0.0035
-      },
-      {
-        "fpr": 0.9606,
-        "tpr": 0.9996,
-        "threshold": 0.0033
+        "fpr": 0.9639,
+        "tpr": 1.0,
+        "threshold": 0.006
       },
       {
         "fpr": 1.0,
         "tpr": 1.0,
-        "threshold": 0.0017
+        "threshold": 0.003
       }
     ],
     "feature_importance": [
       {
-        "feature": "digit_ratio",
-        "importance": 0.25376
+        "feature": "domain_length",
+        "importance": 0.266078
       },
       {
         "feature": "path_length",
-        "importance": 0.221588
+        "importance": 0.170653
+      },
+      {
+        "feature": "domain_num_dots",
+        "importance": 0.168811
       },
       {
         "feature": "is_https",
-        "importance": 0.1686
-      },
-      {
-        "feature": "domain_length",
-        "importance": 0.091868
+        "importance": 0.062999
       },
       {
         "feature": "has_free_hosting_domain",
-        "importance": 0.041894
+        "importance": 0.046644
       },
       {
-        "feature": "num_special_chars",
-        "importance": 0.030386
+        "feature": "domain_digit_ratio",
+        "importance": 0.039323
       },
       {
         "feature": "max_consonant_streak",
-        "importance": 0.028996
-      },
-      {
-        "feature": "num_digits",
-        "importance": 0.02331
-      },
-      {
-        "feature": "has_risky_tld",
-        "importance": 0.016757
-      },
-      {
-        "feature": "tld_length",
-        "importance": 0.01655
-      },
-      {
-        "feature": "num_path_segments",
-        "importance": 0.014048
-      },
-      {
-        "feature": "num_hyphens",
-        "importance": 0.013758
-      },
-      {
-        "feature": "char_entropy",
-        "importance": 0.011884
-      },
-      {
-        "feature": "suspicious_keyword_count",
-        "importance": 0.009385
-      },
-      {
-        "feature": "max_domain_label_length",
-        "importance": 0.00922
-      },
-      {
-        "feature": "vowel_ratio",
-        "importance": 0.009051
+        "importance": 0.026324
       },
       {
         "feature": "letter_ratio",
-        "importance": 0.007441
+        "importance": 0.025154
       },
       {
-        "feature": "url_length",
-        "importance": 0.007421
+        "feature": "has_risky_tld",
+        "importance": 0.024286
       },
       {
-        "feature": "num_subdomains",
-        "importance": 0.005845
-      },
-      {
-        "feature": "has_shortener_domain",
-        "importance": 0.004011
-      },
-      {
-        "feature": "brand_keyword_count",
-        "importance": 0.003545
+        "feature": "num_path_segments",
+        "importance": 0.020171
       },
       {
         "feature": "num_dots",
-        "importance": 0.003004
+        "importance": 0.018136
       },
       {
-        "feature": "has_percent_encoding",
-        "importance": 0.00282
+        "feature": "num_subdomains",
+        "importance": 0.017188
       },
       {
-        "feature": "query_length",
-        "importance": 0.002128
+        "feature": "tld_length",
+        "importance": 0.016368
       },
       {
-        "feature": "num_query_params",
-        "importance": 0.001572
+        "feature": "char_entropy",
+        "importance": 0.014093
+      },
+      {
+        "feature": "has_shortener_domain",
+        "importance": 0.010746
+      },
+      {
+        "feature": "domain_num_hyphens",
+        "importance": 0.010706
+      },
+      {
+        "feature": "url_length",
+        "importance": 0.01043
+      },
+      {
+        "feature": "domain_char_entropy",
+        "importance": 0.009496
+      },
+      {
+        "feature": "num_hyphens",
+        "importance": 0.009029
+      },
+      {
+        "feature": "brand_keyword_count",
+        "importance": 0.006942
+      },
+      {
+        "feature": "max_domain_label_length",
+        "importance": 0.006
+      },
+      {
+        "feature": "suspicious_keyword_count",
+        "importance": 0.005903
+      },
+      {
+        "feature": "vowel_ratio",
+        "importance": 0.00584
       },
       {
         "feature": "has_fragment",
-        "importance": 0.000662
+        "importance": 0.0025
       },
       {
-        "feature": "has_long_domain_label",
-        "importance": 0.00036
+        "feature": "path_suspicious_keyword_count",
+        "importance": 0.001532
       },
       {
-        "feature": "has_punycode",
-        "importance": 7e-05
+        "feature": "num_query_params",
+        "importance": 0.001373
+      },
+      {
+        "feature": "query_length",
+        "importance": 0.001235
+      },
+      {
+        "feature": "domain_suspicious_keyword_count",
+        "importance": 0.001007
+      },
+      {
+        "feature": "has_percent_encoding",
+        "importance": 0.000876
       },
       {
         "feature": "has_repeated_chars",
-        "importance": 5.9e-05
+        "importance": 0.000147
+      },
+      {
+        "feature": "has_punycode",
+        "importance": 1e-05
+      },
+      {
+        "feature": "num_digits",
+        "importance": 0.0
+      },
+      {
+        "feature": "num_special_chars",
+        "importance": 0.0
       },
       {
         "feature": "has_ip_address",
-        "importance": 6e-06
+        "importance": 0.0
       },
       {
         "feature": "has_userinfo",
+        "importance": 0.0
+      },
+      {
+        "feature": "digit_ratio",
+        "importance": 0.0
+      },
+      {
+        "feature": "has_long_domain_label",
         "importance": 0.0
       },
       {
@@ -825,63 +439,497 @@
         "importance": 0.0
       }
     ],
-    "sample_count": 4620
+    "sample_count": 2156
+  },
+  "test_metrics": {
+    "accuracy": 0.9558,
+    "precision": 0.9771,
+    "recall": 0.9439,
+    "f1_score": 0.9602,
+    "roc_auc": 0.9886,
+    "brier_score": 0.0409,
+    "confusion_matrix": {
+      "tn": 1249,
+      "fp": 37,
+      "fn": 94,
+      "tp": 1581,
+      "matrix": [
+        [
+          1249,
+          37
+        ],
+        [
+          94,
+          1581
+        ]
+      ]
+    },
+    "inference_latency_ms": 0.4098,
+    "artifact_size_bytes": 302836,
+    "artifact_size_mb": 0.2888,
+    "roc_curve": [
+      {
+        "fpr": 0.0,
+        "tpr": 0.0,
+        "threshold": 1.0
+      },
+      {
+        "fpr": 0.0,
+        "tpr": 0.1457,
+        "threshold": 0.9909
+      },
+      {
+        "fpr": 0.0,
+        "tpr": 0.2137,
+        "threshold": 0.9854
+      },
+      {
+        "fpr": 0.0,
+        "tpr": 0.2824,
+        "threshold": 0.9807
+      },
+      {
+        "fpr": 0.0008,
+        "tpr": 0.3863,
+        "threshold": 0.9739
+      },
+      {
+        "fpr": 0.0008,
+        "tpr": 0.5319,
+        "threshold": 0.9407
+      },
+      {
+        "fpr": 0.0016,
+        "tpr": 0.5701,
+        "threshold": 0.932
+      },
+      {
+        "fpr": 0.0031,
+        "tpr": 0.5976,
+        "threshold": 0.925
+      },
+      {
+        "fpr": 0.0047,
+        "tpr": 0.6639,
+        "threshold": 0.8947
+      },
+      {
+        "fpr": 0.0062,
+        "tpr": 0.6919,
+        "threshold": 0.8775
+      },
+      {
+        "fpr": 0.0093,
+        "tpr": 0.7224,
+        "threshold": 0.858
+      },
+      {
+        "fpr": 0.0109,
+        "tpr": 0.7791,
+        "threshold": 0.8118
+      },
+      {
+        "fpr": 0.0117,
+        "tpr": 0.8024,
+        "threshold": 0.7986
+      },
+      {
+        "fpr": 0.0132,
+        "tpr": 0.8299,
+        "threshold": 0.7807
+      },
+      {
+        "fpr": 0.0148,
+        "tpr": 0.8573,
+        "threshold": 0.7432
+      },
+      {
+        "fpr": 0.0179,
+        "tpr": 0.8728,
+        "threshold": 0.7109
+      },
+      {
+        "fpr": 0.0194,
+        "tpr": 0.8925,
+        "threshold": 0.6738
+      },
+      {
+        "fpr": 0.0226,
+        "tpr": 0.9158,
+        "threshold": 0.6252
+      },
+      {
+        "fpr": 0.0264,
+        "tpr": 0.9349,
+        "threshold": 0.5649
+      },
+      {
+        "fpr": 0.0319,
+        "tpr": 0.9493,
+        "threshold": 0.4482
+      },
+      {
+        "fpr": 0.0404,
+        "tpr": 0.9564,
+        "threshold": 0.3748
+      },
+      {
+        "fpr": 0.0513,
+        "tpr": 0.9618,
+        "threshold": 0.2572
+      },
+      {
+        "fpr": 0.0583,
+        "tpr": 0.966,
+        "threshold": 0.2131
+      },
+      {
+        "fpr": 0.0669,
+        "tpr": 0.9696,
+        "threshold": 0.1877
+      },
+      {
+        "fpr": 0.0762,
+        "tpr": 0.9725,
+        "threshold": 0.1657
+      },
+      {
+        "fpr": 0.1065,
+        "tpr": 0.9755,
+        "threshold": 0.1186
+      },
+      {
+        "fpr": 0.1174,
+        "tpr": 0.9803,
+        "threshold": 0.1002
+      },
+      {
+        "fpr": 0.1415,
+        "tpr": 0.9857,
+        "threshold": 0.0806
+      },
+      {
+        "fpr": 0.2146,
+        "tpr": 0.9875,
+        "threshold": 0.0542
+      },
+      {
+        "fpr": 0.2488,
+        "tpr": 0.9916,
+        "threshold": 0.0484
+      },
+      {
+        "fpr": 0.283,
+        "tpr": 0.9946,
+        "threshold": 0.0401
+      },
+      {
+        "fpr": 0.311,
+        "tpr": 0.997,
+        "threshold": 0.0325
+      },
+      {
+        "fpr": 0.3725,
+        "tpr": 0.9982,
+        "threshold": 0.0225
+      },
+      {
+        "fpr": 0.4977,
+        "tpr": 0.9988,
+        "threshold": 0.0122
+      },
+      {
+        "fpr": 0.5583,
+        "tpr": 0.9988,
+        "threshold": 0.0109
+      },
+      {
+        "fpr": 0.5824,
+        "tpr": 0.9988,
+        "threshold": 0.0107
+      },
+      {
+        "fpr": 0.6229,
+        "tpr": 0.9988,
+        "threshold": 0.0101
+      },
+      {
+        "fpr": 0.6516,
+        "tpr": 0.9988,
+        "threshold": 0.0097
+      },
+      {
+        "fpr": 0.682,
+        "tpr": 0.9988,
+        "threshold": 0.0093
+      },
+      {
+        "fpr": 0.7084,
+        "tpr": 0.9988,
+        "threshold": 0.0091
+      },
+      {
+        "fpr": 0.7278,
+        "tpr": 0.9988,
+        "threshold": 0.009
+      },
+      {
+        "fpr": 0.7621,
+        "tpr": 0.9988,
+        "threshold": 0.0087
+      },
+      {
+        "fpr": 0.7854,
+        "tpr": 0.9994,
+        "threshold": 0.0084
+      },
+      {
+        "fpr": 0.8126,
+        "tpr": 1.0,
+        "threshold": 0.008
+      },
+      {
+        "fpr": 0.8476,
+        "tpr": 1.0,
+        "threshold": 0.0074
+      },
+      {
+        "fpr": 0.8717,
+        "tpr": 1.0,
+        "threshold": 0.0073
+      },
+      {
+        "fpr": 0.8989,
+        "tpr": 1.0,
+        "threshold": 0.0071
+      },
+      {
+        "fpr": 0.9269,
+        "tpr": 1.0,
+        "threshold": 0.0068
+      },
+      {
+        "fpr": 0.9705,
+        "tpr": 1.0,
+        "threshold": 0.006
+      },
+      {
+        "fpr": 1.0,
+        "tpr": 1.0,
+        "threshold": 0.0034
+      }
+    ],
+    "feature_importance": [
+      {
+        "feature": "domain_length",
+        "importance": 0.266078
+      },
+      {
+        "feature": "path_length",
+        "importance": 0.170653
+      },
+      {
+        "feature": "domain_num_dots",
+        "importance": 0.168811
+      },
+      {
+        "feature": "is_https",
+        "importance": 0.062999
+      },
+      {
+        "feature": "has_free_hosting_domain",
+        "importance": 0.046644
+      },
+      {
+        "feature": "domain_digit_ratio",
+        "importance": 0.039323
+      },
+      {
+        "feature": "max_consonant_streak",
+        "importance": 0.026324
+      },
+      {
+        "feature": "letter_ratio",
+        "importance": 0.025154
+      },
+      {
+        "feature": "has_risky_tld",
+        "importance": 0.024286
+      },
+      {
+        "feature": "num_path_segments",
+        "importance": 0.020171
+      },
+      {
+        "feature": "num_dots",
+        "importance": 0.018136
+      },
+      {
+        "feature": "num_subdomains",
+        "importance": 0.017188
+      },
+      {
+        "feature": "tld_length",
+        "importance": 0.016368
+      },
+      {
+        "feature": "char_entropy",
+        "importance": 0.014093
+      },
+      {
+        "feature": "has_shortener_domain",
+        "importance": 0.010746
+      },
+      {
+        "feature": "domain_num_hyphens",
+        "importance": 0.010706
+      },
+      {
+        "feature": "url_length",
+        "importance": 0.01043
+      },
+      {
+        "feature": "domain_char_entropy",
+        "importance": 0.009496
+      },
+      {
+        "feature": "num_hyphens",
+        "importance": 0.009029
+      },
+      {
+        "feature": "brand_keyword_count",
+        "importance": 0.006942
+      },
+      {
+        "feature": "max_domain_label_length",
+        "importance": 0.006
+      },
+      {
+        "feature": "suspicious_keyword_count",
+        "importance": 0.005903
+      },
+      {
+        "feature": "vowel_ratio",
+        "importance": 0.00584
+      },
+      {
+        "feature": "has_fragment",
+        "importance": 0.0025
+      },
+      {
+        "feature": "path_suspicious_keyword_count",
+        "importance": 0.001532
+      },
+      {
+        "feature": "num_query_params",
+        "importance": 0.001373
+      },
+      {
+        "feature": "query_length",
+        "importance": 0.001235
+      },
+      {
+        "feature": "domain_suspicious_keyword_count",
+        "importance": 0.001007
+      },
+      {
+        "feature": "has_percent_encoding",
+        "importance": 0.000876
+      },
+      {
+        "feature": "has_repeated_chars",
+        "importance": 0.000147
+      },
+      {
+        "feature": "has_punycode",
+        "importance": 1e-05
+      },
+      {
+        "feature": "num_digits",
+        "importance": 0.0
+      },
+      {
+        "feature": "num_special_chars",
+        "importance": 0.0
+      },
+      {
+        "feature": "has_ip_address",
+        "importance": 0.0
+      },
+      {
+        "feature": "has_userinfo",
+        "importance": 0.0
+      },
+      {
+        "feature": "digit_ratio",
+        "importance": 0.0
+      },
+      {
+        "feature": "has_long_domain_label",
+        "importance": 0.0
+      },
+      {
+        "feature": "has_double_slash_in_path",
+        "importance": 0.0
+      }
+    ],
+    "sample_count": 2961
   },
   "candidate_comparison": [
     {
       "model_key": "logistic_regression",
       "algorithm": "Logistic Regression",
-      "accuracy": 0.8337,
-      "precision": 0.8714,
-      "recall": 0.7993,
-      "f1_score": 0.8338,
-      "roc_auc": 0.9091,
-      "training_duration_sec": 0.092,
-      "inference_latency_ms": 0.1611,
-      "artifact_size_mb": 0.0018,
-      "selection_score": 0.851194,
+      "accuracy": 0.8019,
+      "precision": 0.8182,
+      "recall": 0.5727,
+      "f1_score": 0.6738,
+      "roc_auc": 0.8801,
+      "training_duration_sec": 0.051,
+      "inference_latency_ms": 0.3218,
+      "artifact_size_mb": 0.0023,
+      "selection_score": 0.706271,
       "status": "evaluated"
     },
     {
       "model_key": "decision_tree",
       "algorithm": "Decision Tree",
-      "accuracy": 0.9087,
-      "precision": 0.9104,
-      "recall": 0.9152,
-      "f1_score": 0.9128,
-      "roc_auc": 0.9422,
-      "training_duration_sec": 0.097,
-      "inference_latency_ms": 0.0462,
-      "artifact_size_mb": 0.0148,
-      "selection_score": 0.928186,
+      "accuracy": 0.8873,
+      "precision": 0.8546,
+      "recall": 0.8247,
+      "f1_score": 0.8394,
+      "roc_auc": 0.9364,
+      "training_duration_sec": 0.081,
+      "inference_latency_ms": 0.2484,
+      "artifact_size_mb": 0.0126,
+      "selection_score": 0.868215,
       "status": "evaluated"
     },
     {
       "model_key": "random_forest",
       "algorithm": "Random Forest",
-      "accuracy": 0.9246,
-      "precision": 0.926,
-      "recall": 0.9297,
-      "f1_score": 0.9279,
-      "roc_auc": 0.9633,
-      "training_duration_sec": 0.191,
-      "inference_latency_ms": 16.2332,
-      "artifact_size_mb": 1.6586,
-      "selection_score": 0.891557,
+      "accuracy": 0.897,
+      "precision": 0.8653,
+      "recall": 0.8429,
+      "f1_score": 0.8539,
+      "roc_auc": 0.9518,
+      "training_duration_sec": 0.163,
+      "inference_latency_ms": 16.6547,
+      "artifact_size_mb": 1.3193,
+      "selection_score": 0.831615,
       "status": "evaluated"
     },
     {
       "model_key": "gradient_boosting",
       "algorithm": "Gradient Boosting",
-      "accuracy": 0.9305,
-      "precision": 0.9218,
-      "recall": 0.9471,
-      "f1_score": 0.9343,
-      "roc_auc": 0.9614,
-      "training_duration_sec": 6.845,
-      "inference_latency_ms": 0.1618,
-      "artifact_size_mb": 0.2957,
-      "selection_score": 0.950451,
+      "accuracy": 0.9207,
+      "precision": 0.8875,
+      "recall": 0.8909,
+      "f1_score": 0.8892,
+      "roc_auc": 0.97,
+      "training_duration_sec": 6.198,
+      "inference_latency_ms": 0.4107,
+      "artifact_size_mb": 0.2888,
+      "selection_score": 0.915426,
       "status": "production"
     }
   ]

@@ -323,13 +323,16 @@ def prepare_dataset(config_path: Path = DEFAULT_CONFIG_PATH, force_download: boo
     test_feat.to_csv(test_path, index=False)
 
     # Create compact deterministic CI validation sample from held-out validation rows
-    ci_sample_size = min(int(ds_cfg.get("ci_val_sample_size", 4000)), len(val_feat))
-    ci_sample, _ = train_test_split(
-        val_feat,
-        train_size=ci_sample_size,
-        stratify=val_feat["is_phishing"],
-        random_state=seed,
-    )
+    requested_ci_size = int(ds_cfg.get("ci_val_sample_size", 4000))
+    if requested_ci_size >= len(val_feat):
+        ci_sample = val_feat.copy()
+    else:
+        ci_sample, _ = train_test_split(
+            val_feat,
+            train_size=requested_ci_size,
+            stratify=val_feat["is_phishing"],
+            random_state=seed,
+        )
     ci_sample_path = metadata_dir / "ci_validation_sample.csv.gz"
     ci_sample.to_csv(ci_sample_path, index=False, compression="gzip")
 

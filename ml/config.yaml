@@ -3,10 +3,10 @@ dataset:
   webfraud_url: "https://raw.githubusercontent.com/andreeadance12/DatasetWebFraudDetection/main/dataset.csv"
   raw_dir: "data/raw"
   processed_dir: "data/processed"
-  version: "phiusiil-webfraud-v2"
-  # Balance PhiUSIIL (18k stratified sample) with WebFraud (~9k path-diverse real URLs)
+  version: "phiusiil-webfraud-v3"
+  # Balance PhiUSIIL (9k stratified sample) 1:1 with WebFraud (~9k path-diverse real URLs)
   # so root-only collection bias does not overwhelm deep benign URLs.
-  max_rows: 18000
+  max_rows: 9000
   train_ratio: 0.70
   val_ratio: 0.15
   test_ratio: 0.15
@@ -29,10 +29,11 @@ models:
       min_samples_leaf: 5
       n_jobs: -1
     gradient_boosting:
-      n_estimators: 160
-      learning_rate: 0.1
+      n_estimators: 180
+      learning_rate: 0.08
       max_depth: 5
       subsample: 0.85
+      min_samples_leaf: 5
 
 selection:
   # Weights for selecting production model on validation set

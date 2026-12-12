@@ -95,16 +95,16 @@ flowchart LR
 
 ## 6. Dataset & Model Evaluation Summary
 
-- **Dataset**: [UCI PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset) combined with the public [WebFraud URL Dataset](https://github.com/andreeadance12/DatasetWebFraudDetection) (`phiusiil-webfraud-v2`) to include path-diverse legitimate and PhishTank/OpenPhish phishing URLs.
+- **Dataset**: [UCI PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset) combined 1:1 with the public [WebFraud URL Dataset](https://github.com/andreeadance12/DatasetWebFraudDetection) (`phiusiil-webfraud-v3`) to include path-diverse legitimate and PhishTank/OpenPhish phishing URLs.
 - **Label Mapping**: In UCI PhiUSIIL, native `label=1` denotes legitimate and `label=0` denotes phishing (`is_phishing = 1 - label`). WebFraud uses `verdict=1` (phishing) and `verdict=0` (legitimate).
-- **Data Cleaning**: 235,795 raw PhiUSIIL rows (425 duplicates removed -> 235,370 clean rows, 18,000 stratified sample) combined with 9,048 deduplicated WebFraud URLs, split strictly by registrable domain (`domain_overlap_count=0`).
-- **Baseline Model Comparison (Validation Set, trained with `www.`-apex canonicalization on `train` only)**:
-  - **Logistic Regression**: Accuracy `83.37%`, Phishing Recall `79.93%`, F1 `83.38%`, ROC-AUC `90.91%`
-  - **Decision Tree**: Accuracy `90.87%`, Phishing Recall `91.52%`, F1 `91.28%`, ROC-AUC `94.22%`
-  - **Random Forest**: Accuracy `92.46%`, Phishing Recall `92.97%`, F1 `92.79%`, ROC-AUC `96.33%`
-  - **Gradient Boosting (Selected)**: Accuracy `93.05%`, Phishing Recall `94.71%`, F1 `93.43%`, ROC-AUC `96.14%`, Latency `~0.16 ms`, Artifact `0.30 MB`
+- **Data Cleaning**: 235,795 raw PhiUSIIL rows (425 duplicates removed -> 235,370 clean rows, 9,000 stratified sample) combined with 9,048 deduplicated WebFraud URLs, split strictly by registrable domain (`domain_overlap_count=0`).
+- **Baseline Model Comparison (Validation Set, trained with `www.`-apex canonicalization on `train` only and domain-separated features)**:
+  - **Logistic Regression**: Accuracy `80.19%`, Phishing Recall `57.27%`, F1 `67.38%`, ROC-AUC `88.01%`
+  - **Decision Tree**: Accuracy `88.73%`, Phishing Recall `82.47%`, F1 `83.94%`, ROC-AUC `93.64%`
+  - **Random Forest**: Accuracy `89.70%`, Phishing Recall `84.29%`, F1 `85.39%`, ROC-AUC `95.18%`
+  - **Gradient Boosting (Selected)**: Accuracy `92.07%`, Phishing Recall `89.09%`, F1 `88.92%`, ROC-AUC `97.00%`, Latency `~0.41 ms`, Artifact `0.29 MB`
 - **Held-Out Test Evaluation (Unseen Domains)**:
-  - Accuracy `96.30%`, Precision `97.80%`, Phishing Recall `94.98%`, F1 `96.37%`, ROC-AUC `99.13%`
+  - Accuracy `95.58%`, Precision `97.71%`, Phishing Recall `94.39%`, F1 `96.02%`, ROC-AUC `98.86%`
 - **Quality Gate Justification**: `ml/config.yaml` enforces `accuracy >= 0.85`, `phishing_recall >= 0.85`, `f1 >= 0.85`, `roc_auc >= 0.90`, `latency <= 25 ms`, and `artifact_size <= 25 MB` so any future model change or debiased retraining cannot silently regress below acceptable security tolerances.
 
 ## 7. Local Installation & Startup

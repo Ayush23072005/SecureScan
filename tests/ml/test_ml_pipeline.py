@@ -43,6 +43,7 @@ def test_production_model_contract() -> None:
         "https://youtube.com",
         "https://en.wikipedia.org/wiki/Phishing",
         "https://docs.python.org/3/library/urllib.parse.html",
+        "https://github.com/Ayush23072005/SecureScan/pulls",
         "http://198.51.100.42/paypal-login/verify?session=12345",
         "https://urlz.fr/lwbq",
         "https://login-verify-paypal.example.invalid/auth/update",
@@ -50,10 +51,10 @@ def test_production_model_contract() -> None:
     rows = [extract_url_features(u) for u in sample_urls]
     x = pd.DataFrame.from_records(rows, columns=list(FEATURE_NAMES)).to_numpy(dtype=np.float64)
     probs = model.predict_proba(x)
-    assert probs.shape == (8, 2)
+    assert probs.shape == (9, 2)
     assert np.all((probs >= 0.0) & (probs <= 1.0))
     assert np.allclose(probs.sum(axis=1), 1.0, atol=1e-5)
-    for idx in range(5):
+    for idx in range(6):
         assert probs[idx, 1] < 0.40
-    for idx in range(5, 8):
+    for idx in range(6, 9):
         assert probs[idx, 1] > 0.70

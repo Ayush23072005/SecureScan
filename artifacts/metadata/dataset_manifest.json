@@ -1,13 +1,13 @@
 {
   "dataset_name": "UCI PhiUSIIL + Supplementary WebFraud Phishing URL Corpus",
-  "dataset_version": "phiusiil-webfraud-v2",
+  "dataset_version": "phiusiil-webfraud-v3",
   "source_url": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
   "supplementary_source_url": "https://raw.githubusercontent.com/andreeadance12/DatasetWebFraudDetection/main/dataset.csv",
-  "prepared_at_utc": "2026-12-12T08:10:25.437815+00:00",
+  "prepared_at_utc": "2026-12-12T08:27:15.032658+00:00",
   "raw_zip_sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a",
   "raw_csv_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
   "webfraud_csv_sha256": "25d70a207e06a9214c9c5ab45fa05344a878c9cc164d610e0b34ee493dfae681",
-  "ci_sample_sha256": "1c85f4bf643927bc1ee60fea62f1dc0472239cad16f7a67454e0c8311e2cd9f1",
+  "ci_sample_sha256": "66ff9110e9d99eee8286d54da5c8d665cd30a1e282b88d156e3e13d864b60801",
   "random_seed": 42,
   "cleaning_stats": {
     "raw_rows": 235795,
@@ -27,17 +27,17 @@
     "phishing_rows": 4926,
     "legitimate_rows": 4120
   },
-  "sampled_rows": 27046,
+  "sampled_rows": 18046,
   "splits": {
-    "train_rows": 17681,
-    "val_rows": 4745,
-    "test_rows": 4620,
-    "train_phishing_rate": 0.4382,
-    "val_phishing_rate": 0.5218,
-    "test_phishing_rate": 0.5171,
+    "train_rows": 12929,
+    "val_rows": 2156,
+    "test_rows": 2961,
+    "train_phishing_rate": 0.4892,
+    "val_phishing_rate": 0.3571,
+    "test_phishing_rate": 0.5657,
     "domain_overlap_count": 0
   },
-  "feature_count": 32,
+  "feature_count": 38,
   "feature_names": [
     "url_length",
     "domain_length",
@@ -70,6 +70,12 @@
     "has_shortener_domain",
     "has_free_hosting_domain",
     "vowel_ratio",
-    "max_consonant_streak"
+    "max_consonant_streak",
+    "domain_digit_ratio",
+    "domain_num_hyphens",
+    "domain_num_dots",
+    "domain_char_entropy",
+    "domain_suspicious_keyword_count",
+    "path_suspicious_keyword_count"
   ]
 }

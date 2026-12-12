@@ -179,6 +179,12 @@ FEATURE_NAMES: tuple[str, ...] = (
     "has_free_hosting_domain",
     "vowel_ratio",
     "max_consonant_streak",
+    "domain_digit_ratio",
+    "domain_num_hyphens",
+    "domain_num_dots",
+    "domain_char_entropy",
+    "domain_suspicious_keyword_count",
+    "path_suspicious_keyword_count",
 )
 
 
@@ -306,20 +312,24 @@ def extract_url_features(raw_url: str) -> dict[str, float]:
         except UnicodeError:
             ascii_host = hostname
 
-    domain_labels = [lbl for lbl in ascii_host.split(".") if lbl]
     has_punycode = int("xn--" in ascii_host or "xn--" in raw_clean.lower() or has_non_ascii_host)
+
+    # Strip leading 'www.' when computing structural domain features so apex and www
+    # variants of the same domain (e.g. youtube.com vs www.youtube.com) are treated consistently.
+    core_host = ascii_host[4:] if not is_ip and ascii_host.startswith("www.") else ascii_host
+    core_labels = [lbl for lbl in core_host.split(".") if lbl]
 
     if is_ip:
         num_subdomains = 0
         tld = ""
-    elif len(domain_labels) >= 2:
-        num_subdomains = max(0, len(domain_labels) - 2)
-        tld = domain_labels[-1]
+    elif len(core_labels) >= 2:
+        num_subdomains = max(0, len(core_labels) - 2)
+        tld = core_labels[-1]
     else:
         num_subdomains = 0
         tld = ""
 
-    max_label_len = max((len(lbl) for lbl in domain_labels), default=0)
+    max_label_len = max((len(lbl) for lbl in core_labels), default=0)
     has_long_domain_label = int(max_label_len >= 20)
 
     path_segments = [seg for seg in path.split("/") if seg]
@@ -337,8 +347,31 @@ def extract_url_features(raw_url: str) -> dict[str, float]:
         any(hostname == suf or hostname.endswith(suf) for suf in FREE_HOSTING_SUFFIXES)
     )
 
+    core_digits = sum(1 for ch in core_host if ch.isdigit())
+    domain_digit_ratio = round(core_digits / len(core_host), 6) if core_host else 0.0
+    domain_num_hyphens = core_host.count("-")
+    domain_num_dots = core_host.count(".")
+    domain_char_entropy = _shannon_entropy(core_host)
+
     lowered = raw_clean.lower()
-    suspicious_kw_count = sum(1 for kw in SUSPICIOUS_KEYWORDS if kw in lowered)
+    pq_lower = f"{path} {query}".lower()
+    pq_tokens = set(re.findall(r"[a-z0-9]+", pq_lower))
+
+    # Hostnames often concatenate lure words (e.g. loginverify.com), whereas paths contain
+    # words/slugs where naive substring matching creates false positives (e.g. 'securescan').
+    domain_suspicious_kw_count = 0
+    path_suspicious_kw_count = 0
+    suspicious_kw_count = 0
+    for kw in SUSPICIOUS_KEYWORDS:
+        kw_compact = kw.replace("-", "")
+        in_domain = kw in core_host or kw_compact in core_host
+        in_path = kw in pq_tokens or kw_compact in pq_tokens
+        if in_domain:
+            domain_suspicious_kw_count += 1
+        if in_path:
+            path_suspicious_kw_count += 1
+        if in_domain or in_path:
+            suspicious_kw_count += 1
 
     # Check brand keywords inside host + path (excluding legitimate exact root domain match)
     reg_domain = extract_registrable_domain(raw_clean)
@@ -354,7 +387,7 @@ def extract_url_features(raw_url: str) -> dict[str, float]:
 
     features: dict[str, float] = {
         "url_length": float(url_len),
-        "domain_length": float(len(hostname)),
+        "domain_length": float(len(core_host)),
         "path_length": float(len(path)),
         "query_length": float(len(query)),
         "num_dots": float(raw_clean.count(".")),
@@ -385,6 +418,12 @@ def extract_url_features(raw_url: str) -> dict[str, float]:
         "has_free_hosting_domain": float(has_free_hosting),
         "vowel_ratio": round(num_vowels / num_letters, 6) if num_letters > 0 else 0.0,
         "max_consonant_streak": float(max_consonant_streak),
+        "domain_digit_ratio": float(domain_digit_ratio),
+        "domain_num_hyphens": float(domain_num_hyphens),
+        "domain_num_dots": float(domain_num_dots),
+        "domain_char_entropy": float(domain_char_entropy),
+        "domain_suspicious_keyword_count": float(domain_suspicious_kw_count),
+        "path_suspicious_keyword_count": float(path_suspicious_kw_count),
     }
     return features
 

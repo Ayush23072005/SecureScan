@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 import yaml
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
@@ -56,13 +57,34 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+# Whole-URL path-biased aggregate counts are kept in FEATURE_NAMES for UI display and
+# rule-based risk indicators, while tree/linear splits use domain-separated metrics
+# (domain_digit_ratio, domain_num_dots, domain_num_hyphens, etc.) to avoid penalizing
+# legitimate path usernames/IDs/slugs (e.g. GitHub user/repo paths).
+MODEL_EXCLUDED_FEATURES: frozenset[str] = frozenset(
+    {"digit_ratio", "num_digits", "num_special_chars"}
+)
+
+
+def _model_keep_indices() -> list[int]:
+    return [idx for idx, name in enumerate(FEATURE_NAMES) if name not in MODEL_EXCLUDED_FEATURES]
+
+
+def _with_feature_selector(steps: list[tuple[str, Any]]) -> Pipeline:
+    selector = ColumnTransformer(
+        [("keep", "passthrough", _model_keep_indices())],
+        remainder="drop",
+    )
+    return Pipeline([("select", selector), *steps])
+
+
 def build_candidate_models(cfg: dict[str, Any], seed: int) -> dict[str, dict[str, Any]]:
     """Construct candidate scikit-learn estimators from ml/config.yaml."""
     cand_cfg = cfg["models"]["candidates"]
     return {
         "logistic_regression": {
             "display_name": "Logistic Regression",
-            "estimator": Pipeline(
+            "estimator": _with_feature_selector(
                 [
                     ("scaler", StandardScaler()),
                     (
@@ -79,32 +101,56 @@ def build_candidate_models(cfg: dict[str, Any], seed: int) -> dict[str, dict[str
         },
         "decision_tree": {
             "display_name": "Decision Tree",
-            "estimator": DecisionTreeClassifier(
-                max_depth=int(cand_cfg["decision_tree"]["max_depth"]),
-                min_samples_leaf=int(cand_cfg["decision_tree"]["min_samples_leaf"]),
-                random_state=seed,
+            "estimator": _with_feature_selector(
+                [
+                    (
+                        "clf",
+                        DecisionTreeClassifier(
+                            max_depth=int(cand_cfg["decision_tree"]["max_depth"]),
+                            min_samples_leaf=int(cand_cfg["decision_tree"]["min_samples_leaf"]),
+                            random_state=seed,
+                        ),
+                    )
+                ]
             ),
             "hyperparameters": cand_cfg["decision_tree"],
         },
         "random_forest": {
             "display_name": "Random Forest",
-            "estimator": RandomForestClassifier(
-                n_estimators=int(cand_cfg["random_forest"]["n_estimators"]),
-                max_depth=int(cand_cfg["random_forest"]["max_depth"]),
-                min_samples_leaf=int(cand_cfg["random_forest"]["min_samples_leaf"]),
-                n_jobs=int(cand_cfg["random_forest"]["n_jobs"]),
-                random_state=seed,
+            "estimator": _with_feature_selector(
+                [
+                    (
+                        "clf",
+                        RandomForestClassifier(
+                            n_estimators=int(cand_cfg["random_forest"]["n_estimators"]),
+                            max_depth=int(cand_cfg["random_forest"]["max_depth"]),
+                            min_samples_leaf=int(cand_cfg["random_forest"]["min_samples_leaf"]),
+                            n_jobs=int(cand_cfg["random_forest"]["n_jobs"]),
+                            random_state=seed,
+                        ),
+                    )
+                ]
             ),
             "hyperparameters": cand_cfg["random_forest"],
         },
         "gradient_boosting": {
             "display_name": "Gradient Boosting",
-            "estimator": GradientBoostingClassifier(
-                n_estimators=int(cand_cfg["gradient_boosting"]["n_estimators"]),
-                learning_rate=float(cand_cfg["gradient_boosting"]["learning_rate"]),
-                max_depth=int(cand_cfg["gradient_boosting"]["max_depth"]),
-                subsample=float(cand_cfg["gradient_boosting"]["subsample"]),
-                random_state=seed,
+            "estimator": _with_feature_selector(
+                [
+                    (
+                        "clf",
+                        GradientBoostingClassifier(
+                            n_estimators=int(cand_cfg["gradient_boosting"]["n_estimators"]),
+                            learning_rate=float(cand_cfg["gradient_boosting"]["learning_rate"]),
+                            max_depth=int(cand_cfg["gradient_boosting"]["max_depth"]),
+                            subsample=float(cand_cfg["gradient_boosting"]["subsample"]),
+                            min_samples_leaf=int(
+                                cand_cfg["gradient_boosting"].get("min_samples_leaf", 1)
+                            ),
+                            random_state=seed,
+                        ),
+                    )
+                ]
             ),
             "hyperparameters": cand_cfg["gradient_boosting"],
         },
