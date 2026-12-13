@@ -144,3 +144,42 @@ def test_scan_never_makes_outgoing_network_requests(monkeypatch: pytest.MonkeyPa
             json={"url": "https://login-verify.example.invalid/auth", "persist": False},
         )
         assert resp.status_code == 200
+
+
+def test_rejects_file_vbscript_control_chars_and_oversized_body() -> None:
+    with TestClient(app) as client:
+        for bad_url in [
+            "file:///etc/passwd",
+            "vbscript:msgbox(1)",
+            "https://example.com/\x00null",
+        ]:
+            resp = client.post("/api/scan", json={"url": bad_url})
+            assert resp.status_code == 422
+
+        oversized_json = '{"url":"https://example.com/' + ("a" * 1_100_000) + '"}'
+        too_big = client.post(
+            "/api/scan",
+            content=oversized_json,
+            headers={"Content-Type": "application/json"},
+        )
+        assert too_big.status_code == 413
+
+
+def test_history_redaction_and_http_csv_export_sanitization() -> None:
+    with TestClient(app) as client:
+        secret_url = "https://alice:TopSecret99@portal.example.com/reset?token=tok123#frag"
+        scan_resp = client.post("/api/scan", json={"url": secret_url, "persist": True})
+        assert scan_resp.status_code == 200
+        assert scan_resp.headers.get("Cache-Control") == "no-store"
+
+        history_resp = client.get("/api/history")
+        assert history_resp.status_code == 200
+        stored = history_resp.json()["items"][0]["redacted_url"]
+        assert "TopSecret99" not in stored
+        assert "tok123" not in stored
+        assert "#frag" not in stored
+        assert "[REDACTED]" in stored
+
+        export_resp = client.get("/api/history/export")
+        assert export_resp.status_code == 200
+        assert "text/csv" in export_resp.headers.get("Content-Type", "")
