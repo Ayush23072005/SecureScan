@@ -33,6 +33,23 @@ const SYNTHETIC_EXAMPLES = [
   },
 ];
 
+const MAX_URL_LENGTH = 2048;
+
+function validateScannerInput(raw: string): string | null {
+  if (!raw) return 'Enter a URL string to analyze.';
+  if (raw.length > MAX_URL_LENGTH) {
+    return `URL exceeds the ${MAX_URL_LENGTH}-character maximum limit.`;
+  }
+  if (/\s/.test(raw)) return 'URL cannot contain spaces or whitespace.';
+  if (/^(javascript|data|file|vbscript):/i.test(raw)) {
+    return 'Unsupported URL scheme. Only http:// and https:// URLs are permitted.';
+  }
+  if (!raw.includes('.') && !raw.includes(':')) {
+    return 'Enter a valid domain or URL (for example, https://example.com).';
+  }
+  return null;
+}
+
 export const UrlScannerPage: React.FC = () => {
   const {
     scannerUrl,
@@ -47,9 +64,11 @@ export const UrlScannerPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const runScan = async (targetUrl?: string) => {
+    if (loading) return;
     const candidate = (targetUrl ?? scannerUrl).trim();
-    if (!candidate) {
-      setError('Enter a URL string to analyze.');
+    const validationError = validateScannerInput(candidate);
+    if (validationError) {
+      setError(validationError);
       return;
     }
     setError(null);
@@ -112,7 +131,10 @@ export const UrlScannerPage: React.FC = () => {
               <input
                 type="text"
                 value={scannerUrl}
-                onChange={(e) => setScannerUrl(e.target.value)}
+                onChange={(e) => {
+                  setScannerUrl(e.target.value);
+                  if (error) setError(null);
+                }}
                 placeholder="https://example.com/account/login"
                 aria-label="URL to analyze"
                 className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 font-mono text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -127,6 +149,18 @@ export const UrlScannerPage: React.FC = () => {
             </button>
           </div>
 
+          <div className="flex justify-end">
+            <span
+              className={`text-xs tabular-nums ${
+                scannerUrl.trim().length > MAX_URL_LENGTH
+                  ? 'text-red-500'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              {scannerUrl.trim().length} / {MAX_URL_LENGTH} characters
+            </span>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -136,6 +170,7 @@ export const UrlScannerPage: React.FC = () => {
                 <button
                   key={ex.label}
                   type="button"
+                  disabled={loading}
                   onClick={() => {
                     setScannerUrl(ex.url);
                     void runScan(ex.url);

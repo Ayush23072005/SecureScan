@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 
+from backend.app.services.ml_service import MLService
 from ml.feature_extraction import FEATURE_NAMES, extract_url_features
 from ml.validate_model import run_validation
 
@@ -58,3 +60,39 @@ def test_production_model_contract() -> None:
         assert probs[idx, 1] < 0.40
     for idx in range(6, 9):
         assert probs[idx, 1] > 0.70
+
+
+def test_extracted_features_finite_and_match_model_schema() -> None:
+    model = joblib.load(PROJECT_ROOT / "artifacts" / "models" / "production_model.joblib")
+    assert getattr(model, "n_features_in_", len(FEATURE_NAMES)) == len(FEATURE_NAMES)
+
+    edge_urls = [
+        "example.org/signin",
+        "http://198.51.100.10/login?step=1",
+        "https://xn--pple-43d.example.invalid/verify",
+        "   https://www.example.com/docs   ",
+    ]
+    for url in edge_urls:
+        feats = extract_url_features(url)
+        assert len(feats) == len(FEATURE_NAMES)
+        assert all(math.isfinite(val) for val in feats.values())
+
+
+def test_ml_service_repeated_predictions_and_valid_labels() -> None:
+    service = MLService()
+    service.load()
+    assert service.loaded is True
+
+    valid_labels = {"Likely legitimate", "Suspicious or uncertain", "Likely phishing"}
+    first = service.predict_single("https://www.example.com/docs", 0.70, 0.40)
+    second = service.predict_single("https://www.example.com/docs", 0.70, 0.40)
+
+    assert first["phishing_probability"] == second["phishing_probability"]
+    assert first["risk_score"] == second["risk_score"]
+    assert first["classification"] in valid_labels
+    assert 0.0 <= first["risk_score"] <= 100.0
+
+    https_phish = service.predict_single(
+        "https://login-verify-paypal.example.invalid/update", 0.70, 0.40
+    )
+    assert https_phish["classification"] == "Likely phishing"
